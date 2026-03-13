@@ -1,0 +1,2424 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hệ thống Quản lý Đề cương Học phần — Khoa CNHH - HUIT</title>
+
+<script>
+  // 🔧 CHỈ CẦN ĐIỀN URL NÀY
+  window._GAS_URL = "https://script.google.com/macros/s/AKfycbyL-6Zs34N9T9z7zdc0zGybCmlpY45EAomqUG93kguWTYIhSWbdBCv240T2D75iPM1h0Q/exec";
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const saved = sessionStorage.getItem('dcUser');
+    if (saved) { window._currentUser = JSON.parse(saved); showApp(window._currentUser); }
+    else showAuth();
+  });
+</script>
+
+<script>
+(function loadDocx() {
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js';
+  s.onload = () => { window._docxReady = true; };
+  s.onerror = () => {
+    const s2 = document.createElement('script');
+    s2.src = 'https://unpkg.com/docx@8.5.0/build/index.umd.js';
+    s2.onload = () => { window._docxReady = true; };
+    document.head.appendChild(s2);
+  };
+  document.head.appendChild(s);
+})();
+</script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Source+Sans+3:wght@300;400;500;600;700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0f1f3d;--blue:#1a56db;--accent:#0ea5a0;--accent-light:#d1faf8;
+  --bg:#f0f2f5;--card:#ffffff;--border:#dde1ea;--text:#111827;--muted:#6b7280;
+  --success:#059669;--danger:#dc2626;--sidebar-w:265px;
+  --sidebar-text:rgba(255,255,255,.75);--sidebar-active:#e0f2f1;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Source Sans 3',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+.calc-display{background:#f0f4ff;border:1.5px solid #c0cde8;border-radius:6px;padding:8px 12px;font-size:14px;font-weight:600;color:var(--navy);min-height:36px;display:flex;align-items:center}
+/* AUTH */
+#authScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a2744 0%,#2b4590 60%,#1a3a6b 100%)}
+.auth-box{background:#fff;border-radius:16px;padding:44px 40px;width:420px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.auth-logo{text-align:center;margin-bottom:28px}
+.auth-logo .badge{display:inline-block;background:var(--accent-light);color:var(--accent);font-size:11px;font-weight:700;padding:3px 10px;border-radius:4px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.auth-logo h1{font-family:'Merriweather',serif;font-size:18px;color:var(--navy)}
+.auth-logo p{font-size:12px;color:var(--muted);margin-top:4px}
+.auth-tabs{display:flex;border-bottom:2px solid var(--border);margin-bottom:24px}
+.auth-tab{flex:1;padding:10px;text-align:center;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s}
+.auth-tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.auth-panel{display:none}.auth-panel.active{display:block}
+.af{margin-bottom:16px}
+.af label{display:block;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
+.af input{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:'Source Sans 3',sans-serif;font-size:14px;outline:none;transition:border-color .15s}
+.af input:focus{border-color:var(--blue)}
+.btn-auth{width:100%;padding:13px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-family:'Source Sans 3',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s;margin-top:4px}
+.btn-auth:hover{background:#1e3270}
+.auth-msg{font-size:13px;text-align:center;margin-top:12px;min-height:20px}
+.auth-msg.ok{color:var(--success)}.auth-msg.err{color:var(--danger)}
+
+/* APP */
+#appScreen{display:none}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,#0f1f3d 0%,#162847 60%,#0d1e35 100%);position:fixed;top:0;left:0;bottom:0;overflow-y:auto;display:flex;flex-direction:column;z-index:100;box-shadow:4px 0 20px rgba(0,0,0,.25)}
+.sidebar-logo{padding:24px 20px 18px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sidebar-logo h1{font-family:'Merriweather',serif;font-size:15px;color:var(--accent-light);letter-spacing:.05em;text-transform:uppercase;line-height:1.5}
+.sidebar-logo p{color:rgba(255,255,255,.4);font-size:11px;margin-top:3px}
+.user-badge{margin:12px 16px 0;padding:10px 12px;background:rgba(255,255,255,.08);border-radius:8px;display:flex;align-items:center;gap:8px}
+.user-badge .avatar{width:30px;height:30px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.user-badge .info{flex:1;overflow:hidden}
+.user-badge .info .name{font-size:12px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-badge .info .role{font-size:10px;color:rgba(255,255,255,.4)}
+.btn-logout{background:none;border:none;cursor:pointer;color:rgba(255,255,255,.4);padding:4px;border-radius:4px;font-size:14px}
+.btn-logout:hover{color:#fff}
+.sidebar-nav{padding:10px 0;flex:1}
+.nav-section{padding:14px 20px 5px;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.3);font-weight:600}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 20px;color:rgba(255,255,255,.6);cursor:pointer;font-size:13px;transition:all .15s;border-left:3px solid transparent}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav-item.active{background:rgba(14,165,160,.15);color:#5eead4;border-left-color:var(--accent)}
+.nav-item .num{width:20px;height:20px;border-radius:4px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.nav-item.active .num{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(14,165,160,.4)}
+.sidebar-footer{padding:14px 16px;border-top:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:8px}
+.gas-config{padding:10px 16px;border-top:1px solid rgba(255,255,255,.08)}
+.gas-config label{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:5px}
+.gas-config-row{display:flex;gap:6px;align-items:center}
+.gas-config input{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:5px;color:rgba(255,255,255,.7);font-size:10px;padding:5px 8px;font-family:'Source Sans 3',sans-serif;outline:none;min-width:0}
+.gas-config input:focus{border-color:var(--accent);background:rgba(255,255,255,.1)}
+.gas-config input.ok{border-color:var(--success)}
+.gas-config input.err{border-color:var(--danger)}
+.gas-config-btn{background:rgba(255,255,255,.1);border:none;border-radius:5px;color:rgba(255,255,255,.6);font-size:11px;padding:5px 8px;cursor:pointer;white-space:nowrap;font-family:'Source Sans 3',sans-serif}
+.gas-config-btn:hover{background:rgba(255,255,255,.2);color:#fff}
+.gas-status{font-size:10px;margin-top:4px;min-height:14px}
+.progress-bar{height:3px;background:rgba(255,255,255,.15);border-radius:2px;margin-top:10px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--accent));border-radius:2px;transition:width .3s ease}
+
+.main{margin-left:var(--sidebar-w);flex:1;padding:36px 44px}
+#mod-dashboard-content{max-width:860px;margin:0 auto}
+.page-header{margin-bottom:30px;padding-bottom:20px;border-bottom:2px solid var(--border)}
+.page-header .tag{display:inline-block;background:var(--accent-light);color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:4px;margin-bottom:8px}
+.page-header h2{font-family:'Merriweather',serif;font-size:28px;color:var(--navy)}
+.page-header p{color:var(--muted);margin-top:5px;font-size:15px}
+.section{display:none}.section.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:26px 30px;margin-bottom:18px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.card-title{font-family:'Merriweather',serif;font-size:16px;color:var(--navy);font-weight:700;margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.card-title::before{content:'';display:block;width:4px;height:16px;background:var(--accent);border-radius:2px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.form-grid.three{grid-template-columns:1fr 1fr 1fr}
+.form-grid.full{grid-template-columns:1fr}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;font-weight:700;color:#374151;letter-spacing:.02em;text-transform:uppercase}
+.field input,.field select,.field textarea{font-family:'Source Sans 3',sans-serif;font-size:15px;color:var(--text);background:#fafaf8;border:1.5px solid var(--border);border-radius:7px;padding:9px 12px;transition:border-color .15s;outline:none;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);background:#fff}
+.field textarea{min-height:80px}
+.hint{font-size:11px;color:var(--muted);font-style:italic}
+.span-2{grid-column:span 2}.span-3{grid-column:span 3}
+.checkbox-row{display:flex;gap:18px;flex-wrap:wrap;margin-top:4px}
+.checkbox-label{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:15px}
+.checkbox-label input[type=checkbox]{width:15px;height:15px;accent-color:var(--blue)}
+.dyn-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.dyn-table th{background:var(--navy);color:rgba(255,255,255,.85);padding:8px 10px;font-weight:600;font-size:11px;text-align:left;letter-spacing:.04em;text-transform:uppercase}
+.dyn-table td{padding:5px 7px;border-bottom:1px solid var(--border)}
+.dyn-table tr:last-child td{border-bottom:none}
+.dyn-table input,.dyn-table select,.dyn-table textarea{width:100%;font-family:'Source Sans 3',sans-serif;font-size:14px;border:1px solid var(--border);border-radius:5px;padding:5px 7px;background:transparent;outline:none;resize:none}
+.dyn-table input:focus,.dyn-table select:focus,.dyn-table textarea:focus{border-color:var(--blue);background:#fff}
+.dyn-table textarea{min-height:44px}
+.btn-add{background:var(--blue);color:#fff;border:none;border-radius:5px;font-family:'Source Sans 3',sans-serif;font-size:12px;font-weight:600;padding:5px 12px;cursor:pointer;margin-top:8px}
+.btn-add:hover{opacity:.85}
+.btn-del{background:#fde8e8;color:#c0392b;border:none;border-radius:5px;font-family:'Source Sans 3',sans-serif;font-size:12px;font-weight:600;padding:4px 10px;cursor:pointer}
+.section-nav{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:18px;border-top:1px solid var(--border)}
+.btn-nav{display:flex;align-items:center;gap:6px;padding:10px 20px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);font-family:'Source Sans 3',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;color:var(--text)}
+.btn-nav:hover{border-color:var(--blue);color:var(--blue)}
+.btn-nav.primary{background:linear-gradient(135deg,var(--blue),#1648c5);color:#fff;border-color:var(--blue);box-shadow:0 2px 8px rgba(26,86,219,.25)}
+.btn-nav.primary:hover{background:linear-gradient(135deg,#1648c5,var(--accent));box-shadow:0 4px 14px rgba(26,86,219,.3)}
+.btn-nav:disabled{opacity:.4;cursor:not-allowed}
+
+/* 3 nút cuối */
+.finish-btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn-finish{padding:12px 22px;border-radius:8px;font-family:'Source Sans 3',sans-serif;font-size:14px;font-weight:700;cursor:pointer;border:none;transition:all .2s;display:flex;align-items:center;gap:7px}
+.btn-finish.gold{background:linear-gradient(135deg,var(--accent),#b07820);color:#fff}
+.btn-finish.blue{background:var(--blue);color:#fff}
+.btn-finish.red{background:#c0392b;color:#fff}
+.btn-finish:disabled{opacity:.35;cursor:not-allowed}
+
+
+/* ═══════════════════════════════════════════
+   MODULE SYSTEM — thêm module mới chỉ cần:
+   1. Tạo <div id="mod-xxx"> trong HTML
+   2. Gọi App.show('xxx') trong JS
+   ═══════════════════════════════════════════ */
+
+/* Tất cả module ẩn mặc định */
+.mod { display:none }
+.mod.mod-active { display:block }
+
+/* ── SIDEBAR trạng thái theo module ── */
+.nav-form-items { transition: opacity .2s }
+.nav-form-items.hidden { display:none }
+
+/* ── DASHBOARD ── */
+#mod-dashboard { padding:44px 44px }
+.dash-welcome { margin-bottom:36px }
+.dash-welcome h2 { font-family:'Merriweather',serif; font-size:24px; color:var(--navy); margin-bottom:6px }
+.dash-welcome p  { color:var(--muted); font-size:15px }
+.dash-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px }
+.dash-card {
+  background:var(--card); border:1.5px solid var(--border); border-radius:16px;
+  padding:32px 26px 26px; cursor:pointer; transition:all .2s;
+  display:flex; flex-direction:column; gap:12px; position:relative; overflow:hidden;
+  text-align:left; box-shadow:0 2px 8px rgba(0,0,0,.05)
+}
+.dash-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:5px; background:linear-gradient(180deg,var(--blue),#1a56db99); border-radius:0 }
+.dash-card.gold::before { background:linear-gradient(180deg,var(--accent),#0d7a77) }
+.dash-card:hover { border-color:var(--blue); box-shadow:0 8px 28px rgba(26,86,219,.15); transform:translateY(-3px) }
+.dash-card.gold:hover { border-color:var(--accent); box-shadow:0 8px 28px rgba(14,165,160,.18) }
+.dash-card .dc-icon { font-size:36px; line-height:1 }
+.dash-card .dc-title { font-family:'Merriweather',serif; font-size:17px; color:var(--navy) }
+.dash-card .dc-desc  { font-size:13px; color:var(--muted); line-height:1.55 }
+.dash-card .dc-arrow { position:absolute; right:20px; top:50%; transform:translateY(-50%); font-size:22px; color:var(--border); transition:color .15s }
+.dash-card:hover .dc-arrow { color:var(--blue) }
+.dash-card.gold:hover .dc-arrow { color:var(--accent) }
+
+/* ── LIBRARY ── */
+#mod-library { padding:36px 44px }
+.lib-topbar { display:flex; align-items:center; gap:14px; margin-bottom:26px; flex-wrap:wrap }
+.lib-back { background:none; border:1.5px solid var(--border); border-radius:8px; padding:7px 14px; font-family:'Source Sans 3',sans-serif; font-size:13px; font-weight:600; cursor:pointer; color:var(--muted); transition:all .15s; display:flex; align-items:center; gap:6px }
+.lib-back:hover { border-color:var(--blue); color:var(--blue) }
+.lib-title { font-family:'Merriweather',serif; font-size:22px; color:var(--navy); flex:1 }
+.lib-searchbox { position:relative }
+.lib-searchbox input { padding:8px 14px 8px 34px; border:1.5px solid var(--border); border-radius:8px; font-family:'Source Sans 3',sans-serif; font-size:13px; outline:none; background:#fafaf8; width:230px; transition:border-color .15s }
+.lib-searchbox input:focus { border-color:var(--blue); background:#fff }
+.lib-searchbox::before { content:'🔍'; position:absolute; left:10px; top:50%; transform:translateY(-50%); pointer-events:none; font-size:13px }
+.lib-wrap { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,.05) }
+.lib-tbl { width:100%; border-collapse:collapse; font-size:13.5px }
+.lib-tbl th { background:var(--navy); color:rgba(255,255,255,.85); padding:11px 16px; font-size:11px; text-transform:uppercase; letter-spacing:.05em; text-align:left }
+.lib-tbl td { padding:12px 16px; border-bottom:1px solid var(--border); vertical-align:middle }
+.lib-tbl tr:last-child td { border-bottom:none }
+.lib-tbl tr:hover td { background:#f7f6f2 }
+.lib-tbl .c-stt  { width:54px; text-align:center; color:var(--muted) }
+.lib-tbl .c-ver  { width:130px }
+.lib-tbl .c-link { width:150px }
+.ver-pill { display:inline-block; background:#eef2ff; color:var(--blue); font-size:11px; font-weight:700; padding:3px 9px; border-radius:4px }
+.dl-btn { display:inline-flex; align-items:center; gap:5px; padding:6px 13px; border-radius:6px; font-size:12px; font-weight:600; background:var(--blue); color:#fff; text-decoration:none; white-space:nowrap; transition:opacity .15s }
+.dl-btn:hover { opacity:.82 }
+.lib-state { padding:52px 20px; text-align:center; color:var(--muted) }
+.lib-state .icon { font-size:38px; margin-bottom:10px }
+
+/* ── Empty field highlight ── */
+.field-empty { border-color:#e67e22 !important; background:#fffbf5 !important; box-shadow:0 0 0 2px rgba(230,126,34,.15) !important }
+.field-empty-label { color:#e67e22; font-size:11px; margin-top:3px; display:block }
+
+/* ── Save draft button in sidebar ── */
+.btn-save-draft { display:flex; align-items:center; gap:7px; width:100%; padding:9px 14px; margin-top:8px; border-radius:8px; border:1.5px dashed var(--border); background:transparent; font-size:12px; font-weight:600; color:var(--muted); cursor:pointer; transition:all .15s; }
+.btn-save-draft:hover { border-color:#2b90d9; color:#2b90d9; background:#f0f7ff }
+.btn-save-draft.saved { border-color:#27ae60; color:#27ae60; background:#f0faf4 }
+
+/* ── Required field asterisk ── */
+.req { color:#e74c3c; margin-left:2px }
+
+/* ── Validate error toast in section ── */
+.validate-bar { display:none; align-items:center; gap:8px; padding:10px 16px; background:#fef3e2; border:1.5px solid #e67e22; border-radius:8px; font-size:13px; color:#a04000; margin-bottom:14px }
+.validate-bar.show { display:flex }
+
+/* ── EDIT MODE indicator ── */
+.edit-badge{display:none;align-items:center;gap:8px;padding:9px 16px;background:#fff8e6;border:1.5px solid var(--accent);border-radius:8px;font-size:13px;color:var(--accent);font-weight:600;margin-bottom:18px}
+.edit-badge.show{display:flex}
+.edit-badge .eb-cancel{margin-left:auto;background:none;border:1.5px solid var(--accent);border-radius:6px;padding:4px 10px;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer}
+.edit-badge .eb-cancel:hover{background:var(--accent);color:#fff}
+
+/* ── DRAFT indicator ── */
+.draft-bar{display:none;align-items:center;gap:10px;padding:10px 18px;background:#e8f4fd;border:1.5px solid #2b90d9;border-radius:8px;font-size:13px;color:#1a6fa8;margin-bottom:18px}
+.draft-bar.show{display:flex}
+.draft-bar strong{font-weight:700}
+.draft-bar .db-btns{margin-left:auto;display:flex;gap:8px}
+.draft-bar button{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid currentColor}
+.draft-bar .db-restore{background:#2b90d9;color:#fff;border-color:#2b90d9}
+.draft-bar .db-discard{background:none;color:#1a6fa8}
+
+/* edit nút sửa */
+.edit-btn{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:6px;font-size:12px;font-weight:600;background:#fff3cd;color:#856404;border:1.5px solid #ffc107;cursor:pointer;transition:all .15s;white-space:nowrap}
+.edit-btn:hover{background:#ffc107;color:#fff}
+
+.toast{position:fixed;bottom:24px;right:24px;padding:13px 22px;border-radius:10px;font-size:15px;font-weight:600;display:none;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.toast.ok{background:var(--success);color:#fff}
+.toast.err{background:var(--danger);color:#fff}
+
+/* Modal confirm */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9998;display:none;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal-box{background:#fff;border-radius:16px;padding:32px 36px;width:380px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal-box h3{font-family:'Merriweather',serif;color:var(--navy);font-size:18px;margin-bottom:10px}
+.modal-box p{color:var(--muted);font-size:14px;margin-bottom:24px}
+.modal-btns{display:flex;gap:10px;justify-content:center}
+.modal-btns button{padding:10px 24px;border-radius:8px;font-family:'Source Sans 3',sans-serif;font-size:14px;font-weight:600;cursor:pointer;border:1.5px solid var(--border)}
+.modal-btns .confirm{background:#c0392b;color:#fff;border-color:#c0392b}
+.modal-btns .cancel{background:#fff;color:var(--text)}
+</style>
+
+<!-- DATALISTS cho autocomplete — data từ GAS khi load -->
+<datalist id="dl-hocphan-viet"></datalist>
+<datalist id="dl-hocphan-anh"></datalist>
+<datalist id="dl-bomon"></datalist>
+<datalist id="dl-khoa"></datalist>
+<datalist id="dl-gv"></datalist>
+<datalist id="dl-ppgd"></datalist>
+<datalist id="dl-ppht"></datalist>
+<datalist id="dl-truongkhoa"></datalist>
+<datalist id="dl-truongbm"></datalist>
+<datalist id="dl-nganh"></datalist>
+<datalist id="dl-chuyennganh"></datalist>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="authScreen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="badge">HUIT — KCNHH</div>
+      <h1>Hệ thống Quản lý<br>Đề cương Học phần</h1>
+      <p style="font-size:12px;color:#888;margin-top:4px">Khoa Công nghệ Hóa học</p>
+      <p>Đăng nhập để tiếp tục</p>
+    </div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchTab('login')">Đăng nhập</div>
+      <div class="auth-tab" onclick="switchTab('signup')">Đăng ký</div>
+    </div>
+    <div class="auth-panel active" id="panelLogin">
+      <div class="af"><label>Email</label><input id="loginEmail" type="email" placeholder="email@hufi.edu.vn"/></div>
+      <div class="af"><label>Mật khẩu</label><input id="loginPass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+      <button class="btn-auth" onclick="doLogin()">Đăng nhập</button>
+      <div style="text-align:center;margin-top:8px"><a href="#" onclick="switchTab('reset');return false;" style="font-size:13px;color:#90b8f8;text-decoration:none">Quên mật khẩu?</a></div>
+      <div class="auth-msg" id="msgLogin"></div>
+    </div>
+    <div class="auth-panel" id="panelSignup">
+      <div class="af"><label>Họ và tên</label><input id="signupName" type="text" placeholder="Nguyễn Văn A"/></div>
+      <div class="af"><label>Email (HUIT)</label><input id="signupEmail" type="email" placeholder="email@huit.edu.vn"/></div>
+      <div class="af"><label>Mã số giảng viên (MSGV)</label><input id="signupMsgv" type="text" placeholder="VD: GV001"/></div>
+      <div class="af"><label>Mật khẩu (tối thiểu 6 ký tự)</label><input id="signupPass" type="password" placeholder="••••••••"/></div>
+      <div class="af"><label>Xác nhận mật khẩu</label><input id="signupPass2" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doSignup()"/></div>
+      <button class="btn-auth" onclick="doSignup()">Đăng ký</button>
+      <div class="auth-msg" id="msgSignup"></div>
+    </div>
+
+    <!-- PANEL: Quên mật khẩu -->
+    <div class="auth-panel" id="panelReset">
+      <p style="font-size:13px;color:#cdd8f0;margin-bottom:12px">Nhập email đã đăng ký — chúng tôi sẽ gửi mã OTP 6 số về hộp thư của bạn.</p>
+      <div class="af"><label>Email</label><input id="resetEmail" type="email" placeholder="email@hufi.edu.vn"/></div>
+      <button class="btn-auth" onclick="doRequestOTP()" id="btnRequestOTP">Gửi mã OTP</button>
+      <div class="auth-msg" id="msgReset"></div>
+      <div id="otpPanel" style="display:none;margin-top:16px">
+        <div class="af"><label>Mã OTP (6 số)</label><input id="otpCode" type="text" placeholder="123456" maxlength="6" style="letter-spacing:6px;font-size:20px;text-align:center"/></div>
+        <div class="af"><label>Mật khẩu mới</label><input id="newPass1" type="password" placeholder="Tối thiểu 6 ký tự"/></div>
+        <div class="af"><label>Xác nhận mật khẩu mới</label><input id="newPass2" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doResetPass()"/></div>
+        <button class="btn-auth" onclick="doResetPass()">Đặt lại mật khẩu</button>
+      </div>
+      <div style="text-align:center;margin-top:12px"><a href="#" onclick="switchTab('login');return false;" style="font-size:13px;color:#90b8f8;text-decoration:none">← Quay lại đăng nhập</a></div>
+    </div>
+
+    <!-- MODAL: Đổi mật khẩu (dùng trong app) -->
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appScreen" style="display:none">
+<div class="layout">
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1>Đề Cương<br>Học Phần</h1>
+    <p style="font-size:11px;color:var(--muted);margin-top:2px;line-height:1.3">Khoa Công nghệ Hóa học<br>HUIT</p>
+    
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:10%"></div></div>
+  </div>
+  <div class="user-badge">
+    <div class="avatar" id="avatarInitial">?</div>
+    <div class="info">
+      <div class="name" id="userDisplayName">Người dùng</div>
+      <div class="role" id="userEmail2">—</div>
+    </div>
+    <button class="btn-logout" onclick="openChangePass()" title="Đổi mật khẩu" style="margin-right:4px">🔑</button>
+    <button class="btn-logout" onclick="confirmSignOut()" title="Đăng xuất">⏻</button>
+  </div>
+  <nav class="sidebar-nav" id="sidebarNav">
+    <!-- Luôn hiển thị -->
+    <div class="nav-section">Menu</div>
+    <div class="nav-item" id="navHome" onclick="App.show('dashboard')">🏠 Trang chủ</div>
+
+    <!-- Chỉ hiển thị khi ở module Form -->
+    <div class="nav-form-items" id="navFormItems">
+      <div class="nav-section">Nhập đề cương</div>
+      <div class="nav-item active" onclick="goTo(0)"><span class="num">1</span> Thông tin tổng quát</div>
+      <div class="nav-item" onclick="goTo(1)"><span class="num">2</span> Thông tin giảng viên</div>
+      <div class="nav-item" onclick="goTo(2)"><span class="num">3</span> Mô tả học phần</div>
+      <div class="nav-item" onclick="goTo(3)"><span class="num">4</span> Chuẩn đầu ra</div>
+      <div class="nav-item" onclick="goTo(4)"><span class="num">5</span> Nội dung học phần</div>
+      <div class="nav-item" onclick="goTo(5)"><span class="num">6</span> Phương pháp dạy-học</div>
+      <div class="nav-item" onclick="goTo(6)"><span class="num">7</span> Đánh giá học phần</div>
+      <div class="nav-item" onclick="goTo(7)"><span class="num">8</span> Nguồn học liệu</div>
+      <div class="nav-item" onclick="goTo(8)"><span class="num">9</span> Quy định học phần</div>
+      <div class="nav-item" onclick="goTo(9)"><span class="num">10</span> Hoàn tất</div>
+    </div>
+
+    <!-- Lưu nháp — chỉ hiện khi đang ở form -->
+    <div id="saveDraftArea" style="padding:8px 12px;display:none">
+      <button class="btn-save-draft" id="btnSaveDraft" onclick="manualSaveDraft()">
+        💾 Lưu nháp
+      </button>
+      <div style="font-size:11px;color:var(--muted);padding:3px 2px 0" id="draftSavedAt"></div>
+    </div>
+  </nav>
+
+  <div style="padding:14px 16px;border-top:1px solid rgba(255,255,255,.1)">
+    <button onclick="showHuongDanModal()" style="display:flex;align-items:center;gap:8px;width:100%;padding:9px 14px;border-radius:8px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);font-family:'Source Sans 3',sans-serif;font-size:13px;font-weight:600;color:rgba(255,255,255,.65);cursor:pointer;transition:all .15s" onmouseover="this.style.background='rgba(14,165,160,.2)';this.style.color='#5eead4';this.style.borderColor='rgba(14,165,160,.5)'" onmouseout="this.style.background='rgba(255,255,255,.07)';this.style.color='rgba(255,255,255,.65)';this.style.borderColor='rgba(255,255,255,.18)'">
+      <span style="font-size:15px">📖</span> Hướng dẫn sử dụng
+    </button>
+  </div>
+</aside>
+
+<input id="gasUrlInput" type="hidden"/>
+<div id="gasStatus" style="display:none"></div>
+<main class="main">
+
+<!-- §1 -->
+<!-- ╔══════════════════════════════════════════╗
+     ║  MODULE: DASHBOARD                        ║
+     ╚══════════════════════════════════════════╝ -->
+<div class="mod mod-active" id="mod-dashboard">
+  <div id="mod-dashboard-content">
+    <div class="dash-welcome" style="display:flex;align-items:flex-start;justify-content:space-between;gap:20px">
+      <div>
+        <h2>Xin chào, <span id="dashName"></span> 👋</h2>
+        <p>Chọn một tác vụ để bắt đầu làm việc</p>
+      </div>
+      <button onclick="confirmSignOut()" style="display:flex;align-items:center;gap:7px;padding:9px 18px;border-radius:8px;border:1.5px solid var(--border);background:#fff;font-family:'Source Sans 3',sans-serif;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);transition:all .15s;white-space:nowrap;flex-shrink:0" onmouseover="this.style.borderColor='#c0392b';this.style.color='#c0392b'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">⏻ Thoát hệ thống</button>
+    </div>
+    <div class="dash-grid">
+
+      <!-- Nhập đề cương mới -->
+      <button class="dash-card" onclick="startNewForm()">
+        <div class="dc-icon">📝</div>
+        <div class="dc-title">Nhập đề cương mới</div>
+        <div class="dc-desc">Tạo và xuất đề cương chi tiết học phần</div>
+        <div class="dc-arrow">→</div>
+      </button>
+
+      <!-- Bảng mô tả học phần -->
+      <button class="dash-card gold" onclick="Library.open('dctq')">
+        <div class="dc-icon">📋</div>
+        <div class="dc-title">Bản mô tả học phần</div>
+        <div class="dc-desc">Xem danh sách & tải file Word bản mô tả theo từng version</div>
+        <div class="dc-arrow">→</div>
+      </button>
+
+      <!-- Đề cương chi tiết -->
+      <button class="dash-card gold" onclick="Library.open('decuong')">
+        <div class="dc-icon">📚</div>
+        <div class="dc-title">Đề cương chi tiết</div>
+        <div class="dc-desc">Xem danh sách & tải file Word đề cương chi tiết theo từng version</div>
+        <div class="dc-arrow">→</div>
+      </button>
+
+      <!-- PLACEHOLDER: thêm module mới vào đây dễ dàng -->
+      <button class="dash-card gold" onclick="Library.open('edit')">
+        <div class="dc-icon">✏️</div>
+        <div class="dc-title">Sửa đề cương</div>
+        <div class="dc-desc">Chọn version đã lưu để chỉnh sửa và nộp lại</div>
+        <div class="dc-arrow">→</div>
+      </button>
+
+    </div>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════╗
+     ║  MODULE: LIBRARY                          ║
+     ╚══════════════════════════════════════════╝ -->
+<div class="mod" id="mod-library">
+  <div class="lib-topbar">
+    <button class="lib-back" onclick="App.show('dashboard')">← Trang chủ</button>
+    <h2 class="lib-title" id="libTitle">Danh sách file</h2>
+    <div class="lib-searchbox">
+      <input id="libSearch" type="text" placeholder="Tìm học phần..." oninput="Library.filter()"/>
+    </div>
+  </div>
+  <div class="lib-wrap">
+    <div class="lib-state" id="libState"><div class="icon">⏳</div><div>Đang tải...</div></div>
+    <table class="lib-tbl" id="libTable" style="display:none">
+      <thead>
+        <tr>
+          <th class="c-stt">STT</th>
+          <th>Tên học phần</th>
+          <th class="c-ver">Version</th>
+          <th class="c-link">File Word</th>
+          <th class="c-edit" id="libEditCol" style="display:none;width:90px">Sửa</th>
+        </tr>
+      </thead>
+      <tbody id="libBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════╗
+     ║  MODULE: FORM (các section đề cương)      ║
+     ╚══════════════════════════════════════════╝ -->
+<div class="mod" id="mod-form">
+
+  <!-- Edit mode indicator — hiện khi đang sửa version cũ -->
+  <div class="edit-badge" id="editBadge">
+    <span>✏️ Đang sửa:</span>
+    <span id="editBadgeLabel">—</span>
+    <button class="eb-cancel" onclick="FormState.cancelEdit()">✕ Hủy sửa</button>
+  </div>
+
+  <!-- Draft indicator — hiện khi có nháp chưa lưu -->
+  <div class="draft-bar" id="draftBar">
+    <span>📝 Có nháp chưa lưu: <strong id="draftLabel">—</strong></span>
+    <div class="db-btns">
+      <button class="db-restore" onclick="FormState.restoreDraft()">↩ Khôi phục</button>
+      <button class="db-discard" onclick="FormState.discardDraft()">✕ Bỏ</button>
+    </div>
+  </div>
+
+
+<section class="section active" id="sec0">
+  <div class="page-header"><span class="tag">Mục 1</span><h2>Thông tin tổng quát</h2></div>
+  <div class="card">
+    <div class="card-title">Tên & Mã học phần</div>
+    <div class="form-grid">
+      <div class="field span-2"><label>Tên học phần (Tiếng Việt)</label><input id="tenViet" type="text" placeholder="Viết thường, in đậm" list="dl-hocphan-viet" autocomplete="off" oninput="autoFillHocphan(this.value)"/></div>
+      <div class="field span-2"><label>Tên học phần (Tiếng Anh)</label><input id="tenAnh" type="text" placeholder="Chemical Engineering" list="dl-hocphan-anh" autocomplete="off"/></div>
+      <div class="field"><label>Mã học phần</label><input id="maHP" type="text" placeholder="Theo CTĐT"/></div>
+      <div class="field"><label>Mã tự quản</label><input id="maTuQuan" type="text" placeholder="Theo CTĐT"/></div>
+      <div class="field"><label>Học kỳ đào tạo</label><select id="hocKy"><option value="">-- Chọn --</option><option>HK 1</option><option>HK 2</option><option>HK 3</option><option>HK 4</option><option>HK 5</option><option>HK 6</option><option>HK 7</option><option>HK 8</option></select></div>
+      <div class="field"><label>Khóa đào tạo</label><select id="khoaDT" onchange="updateHuongDan()"><option value="">-- Chọn --</option><option>K2023</option><option>K2024</option><option>K2025</option><option>K2026</option><option>K2027</option><option>Tất cả các khóa</option></select></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Phân loại & Đơn vị</div>
+    <div class="form-grid three">
+      <div class="field"><label>Trình độ</label><select id="trinhDo" onchange="updateHuongDan()"><option>Đại học</option><option>Thạc sĩ</option><option>Tiến sĩ</option></select></div>
+      <div class="field"><label>Thuộc khối kiến thức</label><select id="khoiKT"><option value="">-- Chọn --</option><option>Đại cương</option><option>Cơ sở ngành</option><option>Chuyên ngành</option></select></div>
+      <div class="field"><label>Loại học phần</label><select id="loaiHP"><option>Bắt buộc</option><option>Tự chọn</option></select></div>
+      <div class="field"><label>Ngành đào tạo</label><select id="nganhDT" onchange="updateHuongDan()" onchange="syncNganh(this.value)"><option value="">-- Chọn ngành --</option><option>ngành CNKTHH</option><option>ngành KTHH</option><option>ngành CNVL</option></select></div>
+      <div class="field span-2"><label>Chuyên ngành</label><input id="chuyenNganh" type="text" placeholder="Chuyên ngành đào tạo" list="dl-chuyennganh" autocomplete="off"/></div>
+      <div class="field span-3"><label>Đơn vị phụ trách</label><input id="donVi" type="text" placeholder="Bộ môn – Khoa quản lý học phần" list="dl-bomon" autocomplete="off"/></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Số tín chỉ & Thời gian</div>
+    <div class="form-grid three">
+      <div class="field"><label>Tổng số tín chỉ (A = X+Y)</label><input id="tcTong" type="number" placeholder="= X+Y" min="1" readonly style="background:#f0f4ff;cursor:not-allowed;color:var(--navy);font-weight:600"/></div>
+      <div class="field"><label>Tín chỉ lý thuyết (X)</label><input id="tcLT" type="number" placeholder="2" min="0" oninput="calcTC()"/></div>
+      <div class="field"><label>Tín chỉ thực hành (Y)</label><input id="tcTH" type="number" placeholder="1" min="0" oninput="calcTC()"/></div>
+    </div>
+    <div class="form-grid three" style="margin-top:8px">
+      <div class="field">
+        <label>Số tiết lý thuyết <span style="font-size:11px;color:var(--muted)">(= X × 15)</span></label>
+        <div class="calc-display" id="tietLT">—</div>
+        <input id="tietLT_val" type="hidden"/>
+      </div>
+      <div class="field">
+        <label>Số tiết TN/TH <span style="font-size:11px;color:var(--muted)">(= Y × 30)</span></label>
+        <div class="calc-display" id="tietTNTH">—</div>
+        <input id="tietTNTH_val" type="hidden"/>
+      </div>
+      <div class="field">
+        <label>Số giờ tự học <span style="font-size:11px;color:var(--muted)">(= LT×35 + TH×15)</span></label>
+        <div class="calc-display" id="gioTuHoc">—</div>
+        <input id="gioTuHoc_val" type="hidden"/>
+      </div>
+    </div>
+    <div class="form-grid three" style="margin-top:8px">
+      <div class="field">
+        <label>ECTS <span style="font-size:11px;color:var(--muted)">(= X×1.73 + Y×1.64)</span></label>
+        <div class="calc-display" id="ectsDisplay">—</div>
+        <input id="ects" type="hidden"/>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Điều kiện & Hình thức</div>
+    <div class="form-grid">
+      <div class="field"><label>Học phần tiên quyết</label><input id="hpTienQuyet" type="text" placeholder="(nếu có)" list="dl-hocphan-viet" autocomplete="off"/></div>
+      <div class="field"><label>Học phần học trước</label><input id="hpTruoc" type="text" placeholder="(nếu có)" list="dl-hocphan-viet" autocomplete="off"/></div>
+      <div class="field span-2"><label>Học phần song hành</label><input id="hpSongHanh" type="text" placeholder="(nếu có)" list="dl-hocphan-viet" autocomplete="off"/></div>
+      <div class="field span-2">
+        <label>Hình thức giảng dạy</label>
+        <div class="checkbox-row">
+          <label class="checkbox-label"><input type="checkbox" id="htTrucTiep"/> Trực tiếp</label>
+          <label class="checkbox-label"><input type="checkbox" id="htTrucTuyen"/> Trực tuyến (online)</label>
+          <label class="checkbox-label"><input type="checkbox" id="htThayDoi"/> Thay đổi theo HK</label>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="section-nav"><button class="btn-nav" onclick="goHomeFromForm()">🏠 Trang chủ</button><button class="btn-nav primary" onclick="goTo(1)">Tiếp theo →</button></div>
+</section>
+
+<!-- §2 -->
+<section class="section" id="sec1">
+  <div class="page-header"><span class="tag">Mục 2</span><h2>Thông tin giảng viên</h2><p>Chủ nhiệm học phần đứng đầu danh sách</p></div>
+  <div class="card">
+    <div class="card-title">Danh sách giảng viên</div>
+    <table class="dyn-table"><thead><tr><th style="width:36px">TT</th><th>Họ và tên</th><th>Email</th><th>Đơn vị công tác</th><th style="width:50px">Xóa</th></tr></thead><tbody id="gvBody"></tbody></table>
+    <button class="btn-add" onclick="addGV()">+ Thêm giảng viên</button>
+  </div>
+  <div class="section-nav"><button class="btn-nav" onclick="goTo(0)">← Trước</button><button class="btn-nav primary" onclick="goTo(2)">Tiếp theo →</button></div>
+</section>
+
+<!-- §3 -->
+<section class="section" id="sec2">
+  <div class="page-header"><span class="tag">Mục 3</span><h2>Mô tả học phần</h2><p>Khoảng 100–150 từ</p></div>
+  <div class="card">
+    <div class="card-title">Đoạn mô tả</div>
+    <div class="form-grid full">
+      <div class="field"><label>Nội dung mô tả</label>
+        <textarea id="moTa" rows="8" placeholder="Viết thành đoạn văn khoảng 100-150 từ..."></textarea>
+      </div>
+    </div>
+  </div>
+  <div class="section-nav"><button class="btn-nav" onclick="goTo(1)">← Trước</button><button class="btn-nav primary" onclick="goTo(3)">Tiếp theo →</button></div>
+</section>
+
+<!-- §4 CLO -->
+<section class="section" id="sec3">
+  <div class="page-header"><span class="tag">Mục 4</span><h2>Chuẩn đầu ra học phần</h2><p>Mỗi HP chỉ nên đáp ứng từ 3–5 CĐR</p></div>
+  <div class="card">
+    <div class="card-title">Bảng chuẩn đầu ra</div>
+    <table class="dyn-table"><thead><tr><th>CĐR CTĐT</th><th>CĐR Học phần</th><th>Mô tả CĐR</th><th style="width:90px">Mức độ năng lực</th><th style="width:50px">Xóa</th></tr></thead><tbody id="cloBody"></tbody></table>
+    <button class="btn-add" onclick="addCLO()">+ Thêm PLO</button>
+  </div>
+  <div class="section-nav"><button class="btn-nav" onclick="goTo(2)">← Trước</button><button class="btn-nav primary" onclick="goTo(4)">Tiếp theo →</button></div>
+</section>
+
+<!-- §5 -->
+<section class="section" id="sec4">
+  <div class="page-header"><span class="tag">Mục 5</span><h2>Nội dung học phần</h2></div>
+  <div class="card">
+    <div class="card-title">5.1 Phân bố thời gian tổng quát</div>
+    <table class="dyn-table"><thead><tr><th style="width:36px">STT</th><th>Tên chương/bài</th><th>Chuẩn đầu ra HP</th><th style="width:70px">Lý thuyết</th><th style="width:60px">TN/TH</th><th style="width:60px">Tự học</th><th style="width:80px">Trọng số%</th><th style="width:50px">Xóa</th></tr></thead><tbody id="chuongBody"></tbody></table>
+    <button class="btn-add" onclick="addChuong()">+ Thêm chương</button>
+  </div>
+  <div class="card">
+    <div class="card-title">5.2 Nội dung chi tiết</div>
+    <table class="dyn-table"><thead><tr><th>Nội dung chương/bài</th><th>Hướng dẫn tự học/Hướng dẫn học</th><th style="width:50px">Xóa</th></tr></thead><tbody id="chiTietBody"></tbody></table>
+    <button class="btn-add" onclick="addChiTiet()">+ Thêm nội dung</button>
+  </div>
+  <div class="section-nav"><button class="btn-nav" onclick="goTo(3)">← Trước</button><button class="btn-nav primary" onclick="goTo(5)">Tiếp theo →</button></div>
+</section>
+
+<!-- §6 -->
+<section class="section" id="sec5">
+  <div class="page-header"><span class="tag">Mục 6</span><h2>Phương pháp dạy và học</h2></div>
+  <div class="card">
+    <div class="card-title">Bảng phương pháp</div>
+    <table class="dyn-table"><thead><tr><th>PP Giảng dạy</th><th>PP Học tập</th><th>Kiến thức</th><th>KN Cá nhân</th><th>KN Tương tác/nhóm</th><th>NL Thực hành nghề nghiệp</th><th style="width:50px">Xóa</th></tr></thead><tbody id="ppBody"></tbody></table>
+    <button class="btn-add" onclick="addPP()">+ Thêm phương pháp</button>
+  </div>
+  <div class="section-nav"><button class="btn-nav" onclick="goTo(4)">← Trước</button><button class="btn-nav primary" onclick="goTo(6)">Tiếp theo →</button></div>
+</section>
+
+<!-- §7 -->
+<section class="section" id="sec6">
+  <div class="page-header"><span class="tag">Mục 7</span><h2>Đánh giá học phần</h2><p>Thang điểm: 10/10</p></div>
+  <div class="card">
+    <div class="card-title">Kế hoạch đánh giá</div>
+    <table class="dyn-table"><thead><tr><th>Hoạt động đánh giá</th><th>Thời điểm</th><th>Chuẩn đầu ra</th><th style="width:70px">Tỉ lệ%</th><th>Thang điểm/Rubrics</th><th style="width:50px">Xóa</th></tr></thead><tbody id="dgBody"></tbody></table>
+    <button class="btn-add" onclick="addDG()">+ Thêm hoạt động</button>
+  </div>
+  <div class="section-nav"><button class="btn-nav" onclick="goTo(5)">← Trước</button><button class="btn-nav primary" onclick="goTo(7)">Tiếp theo →</button></div>
+</section>
+
+<!-- §8 -->
+<section class="section" id="sec7">
+  <div class="page-header"><span class="tag">Mục 8</span><h2>Nguồn học liệu</h2></div>
+  <div class="card">
+    <div class="card-title">8.1 Sách / Giáo trình chính</div>
+    <table class="dyn-table"><thead><tr><th style="width:50px">STT</th><th>Tên tác giả, Tên giáo trình, Tên NXB, Năm xuất bản</th><th style="width:50px">Xóa</th></tr></thead><tbody id="gtBody"></tbody></table>
+    <button class="btn-add" onclick="addGT()">+ Thêm giáo trình</button>
+  </div>
+  <div class="card">
+    <div class="card-title">8.2 Tài liệu tham khảo</div>
+    <table class="dyn-table"><thead><tr><th style="width:50px">STT</th><th>Tên tác giả, Tên tài liệu, Tên NXB, Năm xuất bản</th><th style="width:50px">Xóa</th></tr></thead><tbody id="tlBody"></tbody></table>
+    <button class="btn-add" onclick="addTL()">+ Thêm tài liệu</button>
+  </div>
+  <div class="card">
+    <div class="card-title">8.3 Phần mềm</div>
+    <table class="dyn-table"><thead><tr><th style="width:50px">STT</th><th>Tên phần mềm</th><th style="width:50px">Xóa</th></tr></thead><tbody id="pmBody"></tbody></table>
+    <button class="btn-add" onclick="addPM()">+ Thêm phần mềm</button>
+  </div>
+  <div class="section-nav"><button class="btn-nav" onclick="goTo(6)">← Trước</button><button class="btn-nav primary" onclick="goTo(8)">Tiếp theo →</button></div>
+</section>
+
+<!-- §9 -->
+<section class="section" id="sec8">
+  <div class="page-header"><span class="tag">Mục 9</span><h2>Quy định của học phần</h2></div>
+  <div class="card">
+    <div class="card-title">Điều kiện đạt học phần</div>
+    <div class="form-grid full" style="margin-bottom:12px">
+      <div class="field"><label>Loại học phần (chọn để xác định điều kiện đạt)</label><select id="loaiDK" onchange="updateQuyDinh()"><option value="thuong">Học phần thường — đạt ≥ 4.0/10</option><option value="cotloi">Học phần cốt lõi — đạt ≥ 4.0/10 tổng kết VÀ từng CLO ≥ 4.0/10</option></select></div>
+    </div>
+    <div style="background:#fafaf8;border:1px solid var(--border);border-radius:8px;padding:16px 20px;text-align:justify;line-height:1.8;font-size:14px;color:var(--text)">
+      <p style="font-weight:600;margin-bottom:8px">Người học có nhiệm vụ:</p>
+      <ol style="padding-left:20px;margin-bottom:12px">
+        <li>"Tham dự trên 75% giờ học lý thuyết" hoặc "Tham dự 100% giờ thực hành - thí nghiệm";</li>
+        <li>Chủ động lên kế hoạch học tập;</li>
+        <li>Tích cực tham gia các hoạt động thảo luận, trình bày, vấn đáp trên lớp và hoạt động nhóm;</li>
+        <li>Chủ động hoàn thành đầy đủ, trung thực các bài tập cá nhân, bài tập nhóm theo yêu cầu;</li>
+        <li>Dự kiểm tra trên lớp (nếu có) và thi cuối kỳ.</li>
+      </ol>
+      <p id="quyDinhDK" style="text-align:justify">Người học được công nhận đạt học phần khi đạt điểm tổng kết học phần từ 4,0 điểm trở lên (Theo thang 10).</p>
+    </div>
+  </div>
+  <div class="section-nav"><button class="btn-nav" onclick="goTo(7)">← Trước</button><button class="btn-nav primary" onclick="goTo(9)">Tiếp theo →</button></div>
+</section>
+
+<!-- §10 Hoàn tất -->
+<section class="section" id="sec9">
+  <div class="page-header"><span class="tag">Mục 10 & 11</span><h2>Hướng dẫn thực hiện & Phê duyệt</h2></div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-title">Hướng dẫn thực hiện</div>
+    <div style="background:#fafaf8;border:1px solid var(--border);border-radius:8px;padding:16px 20px;text-align:justify;line-height:1.8;font-size:14px;color:var(--text)">
+      <p id="hdText" style="text-align:justify"></p>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <label style="font-size:13px;font-weight:600;color:var(--navy)">Học kỳ áp dụng:</label>
+      <select id="hkApDung" onchange="updateHuongDan()" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:13px">
+        <option value="">-- Chọn HK --</option>
+        <option value="Học kỳ 1">Học kỳ 1</option>
+        <option value="Học kỳ 2">Học kỳ 2</option>
+      </select>
+      <label style="font-size:13px;font-weight:600;color:var(--navy)">Năm học:</label>
+      <input id="namHocApDung" type="text" maxlength="9" placeholder="2024-2025"
+        style="padding:6px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:13px;width:110px"
+        oninput="updateHuongDan()"/>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Thông tin phê duyệt</div>
+    <div class="form-grid">
+      <input id="phamViNganh" type="hidden"/>
+      <input id="phamVi" type="hidden"/>
+      <input id="phamViTrinhDo" type="hidden"/>
+      <div class="field span-2">
+        <label>Loại phê duyệt</label>
+        <div class="checkbox-row">
+          <label class="checkbox-label"><input type="checkbox" id="pdLanDau"/> Phê duyệt lần đầu</label>
+          <label class="checkbox-label"><input type="checkbox" id="pdCapNhat"/> Bản cập nhật lần thứ <input id="pdLanThu" type="text" style="width:50px;margin-left:6px" placeholder="số"/></label>
+        </div>
+      </div>
+      <div class="field"><label>Ngày phê duyệt</label><input id="ngayPD" type="date"/></div>
+      <div class="field"><label>Ngày cập nhật</label><input id="ngayCapNhat" type="date"/></div>
+      <div class="field"><label>Trưởng khoa</label><input id="truongKhoa" type="text" placeholder="Họ tên" list="dl-truongkhoa" autocomplete="off"/></div>
+      <div class="field"><label>Trưởng bộ môn / Trưởng ngành</label><input id="truongBM" type="text" placeholder="Họ tên" list="dl-truongbm" autocomplete="off"/></div>
+      <div class="field span-2"><label>Chủ nhiệm học phần</label><input id="chunhiem" type="text" placeholder="Họ tên" list="dl-gv" autocomplete="off"/></div>
+    </div>
+  </div>
+  <div class="section-nav">
+    <button class="btn-nav" onclick="goTo(8)">← Trước</button>
+    <div class="finish-btns">
+      <button class="btn-finish gold" id="btnHoanThanh" onclick="doHoanThanh()">✓ Hoàn thành</button>
+      <button class="btn-finish blue" id="btnLamTiep" onclick="doLamTiep()" disabled>↺ Làm tiếp đề cương mới</button>
+      <button class="btn-nav" onclick="goHomeFromForm()" style="margin-left:8px">🏠 Trang chủ</button>
+      <button class="btn-finish red" id="btnKetThuc" onclick="confirmKetThuc()">✕ Kết thúc</button>
+    </div>
+  </div>
+</section>
+
+</div><!-- /mod-form -->
+</main>
+</div>
+</div>
+
+<!-- Modal Đổi mật khẩu -->
+<div id="modalChangePass" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center">
+  <div style="background:#1e3060;border-radius:16px;padding:32px;width:360px;max-width:90vw">
+    <h3 style="color:#fff;margin-bottom:20px;text-align:center">🔒 Đổi mật khẩu</h3>
+    <div class="af"><label>Mật khẩu hiện tại</label><input id="cpOldPass" type="password" placeholder="••••••••"/></div>
+    <div class="af"><label>Mật khẩu mới</label><input id="cpNewPass1" type="password" placeholder="Tối thiểu 6 ký tự"/></div>
+    <div class="af"><label>Xác nhận mật khẩu mới</label><input id="cpNewPass2" type="password" placeholder="••••••••"/></div>
+    <div class="auth-msg" id="msgChangePass" style="margin:8px 0"></div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="btn-auth" style="background:#6c757d;flex:1" onclick="closeChangePass()">Hủy</button>
+      <button class="btn-auth" style="flex:2" onclick="doChangePass()">Xác nhận đổi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Hướng dẫn sử dụng -->
+<div id="modalHuongDan" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:2000;align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 20px">
+  <div style="background:#fff;border-radius:16px;max-width:780px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;margin:auto">
+    <div style="background:linear-gradient(135deg,#0f1f3d,#0d3d3c);padding:24px 30px;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#5eead4;margin-bottom:4px;font-weight:700">HUIT — Khoa Công nghệ Hóa học</div>
+        <h2 style="font-family:'Merriweather',serif;font-size:20px;color:#fff;margin:0">📖 Hướng dẫn sử dụng</h2>
+      </div>
+      <button onclick="document.getElementById('modalHuongDan').style.display='none'" style="background:rgba(255,255,255,.1);border:none;border-radius:8px;color:#fff;font-size:20px;width:36px;height:36px;cursor:pointer;display:flex;align-items:center;justify-content:center">✕</button>
+    </div>
+    <div style="padding:30px;font-size:14.5px;line-height:1.75;color:#1a1a1a;max-height:70vh;overflow-y:auto">
+      <div style="background:#f0faf9;border-left:4px solid #0ea5a0;padding:14px 18px;border-radius:0 8px 8px 0;margin-bottom:24px;font-size:14px;color:#065f5a">
+        <strong>Hệ thống Quản lý Đề cương Học phần</strong> — Khoa Công nghệ Hóa học, HUIT<br>
+        Hỗ trợ soạn thảo, lưu trữ và xuất file Word đề cương học phần theo chuẩn mẫu của Nhà trường.
+      </div>
+
+      <h3 style="font-family:'Merriweather',serif;font-size:15px;color:#0f1f3d;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid #dde1ea">🔐 1. Đăng nhập & Tài khoản</h3>
+      <ul style="padding-left:20px;margin-bottom:20px;color:#374151">
+        <li style="margin-bottom:6px"><strong>Đăng nhập:</strong> Dùng email và mật khẩu đã đăng ký. Nếu quên mật khẩu, nhấn <em>"Quên mật khẩu?"</em> để nhận mã OTP qua email.</li>
+        <li style="margin-bottom:6px"><strong>Đăng ký tài khoản:</strong> Điền họ tên, email, mã giảng viên và mật khẩu (tối thiểu 6 ký tự).</li>
+        <li style="margin-bottom:6px"><strong>Đổi mật khẩu:</strong> Nhấn icon 🔑 bên cạnh tên người dùng trong sidebar.</li>
+        <li><strong>Đăng xuất:</strong> Nhấn <em>"⏻ Thoát hệ thống"</em>. Hệ thống hỏi có muốn lưu nháp trước khi thoát.</li>
+      </ul>
+
+      <h3 style="font-family:'Merriweather',serif;font-size:15px;color:#0f1f3d;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid #dde1ea">📝 2. Tạo đề cương mới</h3>
+      <ul style="padding-left:20px;margin-bottom:20px;color:#374151">
+        <li style="margin-bottom:6px">Từ <strong>Trang chủ</strong>, nhấn <em>"📝 Nhập đề cương mới"</em> để bắt đầu.</li>
+        <li style="margin-bottom:6px">Form gồm <strong>10 mục</strong>. Di chuyển bằng nút <em>"Tiếp theo →"</em>, <em>"← Trước"</em>, hoặc nhấn số thứ tự ở menu trái.</li>
+        <li style="margin-bottom:6px"><strong>Mục 1 — Thông tin tổng quát:</strong> Điền tên học phần, mã HP, tín chỉ. Các trường <em>Số tiết LT, Số tiết TH, Số giờ tự học, ECTS</em> được <strong>tự động tính</strong>.</li>
+        <li style="margin-bottom:6px"><strong>Mục 2 — Giảng viên:</strong> Chọn học hàm/học vị, nhập họ tên, email, đơn vị công tác. Có thể thêm nhiều giảng viên.</li>
+        <li style="margin-bottom:6px"><strong>Mục 3–8:</strong> Điền mô tả học phần, CĐR (CLO), nội dung, phương pháp dạy-học, đánh giá, nguồn học liệu.</li>
+        <li style="margin-bottom:6px"><strong>Mục 9 — Quy định:</strong> Nội dung cố định theo mẫu. Chọn loại học phần (thường / cốt lõi) để điều chỉnh điều kiện đạt.</li>
+        <li style="margin-bottom:6px"><strong>Mục 10 — Hướng dẫn & Phê duyệt:</strong> Chọn học kỳ và năm học áp dụng. Điền thông tin Trưởng khoa, Trưởng BM, Chủ nhiệm HP.</li>
+        <li>Nhấn <strong>"✓ Hoàn thành"</strong> để lưu dữ liệu và tự động xuất 2 file Word.</li>
+      </ul>
+
+      <h3 style="font-family:'Merriweather',serif;font-size:15px;color:#0f1f3d;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid #dde1ea">💾 3. Lưu nháp</h3>
+      <ul style="padding-left:20px;margin-bottom:20px;color:#374151">
+        <li style="margin-bottom:6px">Nhấn <strong>"💾 Lưu nháp"</strong> trong menu trái (khi đang ở form nhập) để lưu tạm vào trình duyệt.</li>
+        <li style="margin-bottom:6px">Nháp <strong>tự động lưu</strong> khi nhấn nút Trang chủ hoặc Đăng xuất.</li>
+        <li>Lần đăng nhập tiếp theo, hệ thống hỏi có muốn <strong>khôi phục nháp</strong> hay không.</li>
+      </ul>
+
+      <h3 style="font-family:'Merriweather',serif;font-size:15px;color:#0f1f3d;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid #dde1ea">✏️ 4. Chỉnh sửa đề cương</h3>
+      <ul style="padding-left:20px;margin-bottom:20px;color:#374151">
+        <li style="margin-bottom:6px">Vào <strong>"📂 Thư viện đề cương"</strong> để xem danh sách tất cả đề cương đã lưu.</li>
+        <li style="margin-bottom:6px">Nhấn <strong>"✏ Sửa"</strong> tại đề cương cần chỉnh sửa để load toàn bộ dữ liệu về form.</li>
+        <li style="margin-bottom:6px">Sau khi chỉnh sửa xong, nhấn <strong>"✓ Hoàn thành"</strong> để lưu và xuất file Word cập nhật.</li>
+        <li>Nhấn <strong>"✕ Hủy sửa"</strong> (góc trên phải màn hình) để hủy và quay về trang chủ.</li>
+      </ul>
+
+      <h3 style="font-family:'Merriweather',serif;font-size:15px;color:#0f1f3d;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid #dde1ea">📥 5. Xuất & Tải file Word</h3>
+      <ul style="padding-left:20px;margin-bottom:20px;color:#374151">
+        <li style="margin-bottom:6px">Sau khi nhấn <strong>"✓ Hoàn thành"</strong>, hệ thống tự động tạo và tải xuống <strong>2 file Word</strong>: Đề cương chi tiết và Bản mô tả học phần.</li>
+        <li>Để tải lại bất kỳ lúc nào, vào <strong>Thư viện</strong> → nhấn <em>"⬇ Tải Word"</em> tại đề cương tương ứng.</li>
+      </ul>
+
+      <h3 style="font-family:'Merriweather',serif;font-size:15px;color:#0f1f3d;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid #dde1ea">⚠️ 6. Lưu ý</h3>
+      <ul style="padding-left:20px;margin-bottom:8px;color:#374151">
+        <li style="margin-bottom:6px">Dữ liệu được lưu trên <strong>Google Drive & Google Sheets</strong> của hệ thống — không mất khi đóng trình duyệt.</li>
+        <li style="margin-bottom:6px">Nháp chỉ lưu trên <strong>máy tính hiện tại</strong> — sẽ mất nếu xóa cache trình duyệt.</li>
+        <li style="margin-bottom:6px">Các trường <span style="color:#dc2626;font-weight:600">bắt buộc</span>: Tên học phần, Mã HP, Tổng tín chỉ, Trình độ, Loại HP, Khối KT, Tín chỉ LT, Chủ nhiệm HP.</li>
+        <li>Nếu gặp lỗi kết nối, kiểm tra internet và thử tải lại trang.</li>
+      </ul>
+    </div>
+    <div style="padding:16px 30px;border-top:1px solid #dde1ea;display:flex;justify-content:flex-end">
+      <button onclick="document.getElementById('modalHuongDan').style.display='none'" style="padding:10px 24px;background:linear-gradient(135deg,#1a56db,#0ea5a0);color:#fff;border:none;border-radius:8px;font-family:'Source Sans 3',sans-serif;font-size:14px;font-weight:700;cursor:pointer">Đã hiểu ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal confirm kết thúc -->
+<div class="modal-overlay" id="modalKetThuc">
+  <div class="modal-box">
+    <h3>Bạn muốn kết thúc?</h3>
+    <p>Hệ thống sẽ đăng xuất sau khi kết thúc. Đảm bảo bạn đã nhấn <strong>Hoàn thành</strong> để lưu dữ liệu.</p>
+    <div class="modal-btns">
+      <button class="cancel" onclick="closeModal()">Hủy</button>
+      <button class="confirm" onclick="doKetThuc()">Kết thúc & Đăng xuất</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══ HELPERS ══
+function v(id){ return (document.getElementById(id)||{}).value||''; }
+function c(id){ return !!(document.getElementById(id)||{}).checked; }
+function showToast(msg,type='ok'){
+  const t=document.getElementById('toast');
+  t.className='toast '+type; t.textContent=msg; t.style.display='block';
+  setTimeout(()=>t.style.display='none',4000);
+}
+function setMsg(id,msg,type){ const el=document.getElementById(id); el.textContent=msg; el.className='auth-msg '+(type||''); }
+
+// ══ AUTH ══
+function switchTab(tab){
+  const isLogin  = tab==='login';
+  const isSignup = tab==='signup';
+  const isReset  = tab==='reset';
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active', (isLogin&&i===0)||(isSignup&&i===1)));
+  document.getElementById('panelLogin').classList.toggle('active',  isLogin);
+  document.getElementById('panelSignup').classList.toggle('active', isSignup);
+  document.getElementById('panelReset').classList.toggle('active',  isReset);
+  if(isReset){ document.getElementById('otpPanel').style.display='none'; setMsg('msgReset','',''); }
+}
+function showAuth(){ document.getElementById('authScreen').style.display='flex'; document.getElementById('appScreen').style.display='none'; }
+function showApp(user){
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('appScreen').style.display='block';
+  const name=user.name||user.email.split('@')[0];
+  document.getElementById('userDisplayName').textContent=name;
+  document.getElementById('userEmail2').textContent=user.email;
+  document.getElementById('avatarInitial').textContent=name[0].toUpperCase();
+  document.getElementById('dashName').textContent=name;
+  loadMenuData();
+  setTimeout(()=>{ calcTC(); updateQuyDinh(); updateHuongDan(); },300);
+  // Hiển thị GAS URL hiện tại vào input
+  const gasInput = document.getElementById('gasUrlInput');
+  if (gasInput) { gasInput.value = window._GAS_URL || ''; updateGasStatus(); }
+  App.show('dashboard'); // Mặc định vào Dashboard
+
+  // Kiểm tra nháp cũ trong localStorage
+  setTimeout(() => {
+    const draft = FormState.getDraft();
+    if (draft && draft.data && (draft.data.tenViet || draft.data.maHP)) {
+      const savedAt = draft.savedAt
+        ? new Date(draft.savedAt).toLocaleString('vi-VN', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
+        : '';
+      FormState._refreshDraftBar();
+      // Cũng hiện draftSavedAt nếu có
+      if (savedAt) {
+        const el = document.getElementById('draftSavedAt');
+        if (el) el.textContent = 'Đã lưu ' + savedAt;
+      }
+    }
+  }, 300);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FORM STATE — quản lý nháp và chế độ sửa
+// ═══════════════════════════════════════════════════════════════
+const FormState = {
+  // Key per user để không lẫn nháp của người khác
+  get DRAFT_KEY() {
+    const email = (window._currentUser && window._currentUser.email) || 'guest';
+    return 'dcDraft_' + email;
+  },
+
+  // Lưu nháp vào localStorage (tồn tại qua phiên đăng nhập mới)
+  saveDraft() {
+    try {
+      const d = collectAllData();
+      if (!d.tenViet && !d.maHP) return; // không lưu form trống
+      const draft = {
+        data: d,
+        editMode: this.editMode,
+        editLabel: this.editLabel,
+        editSheetId: this.editSheetId,
+        savedAt: new Date().toISOString()
+      };
+      localStorage.setItem(this.DRAFT_KEY, JSON.stringify(draft));
+      // Cập nhật thời gian hiển thị
+      this._updateDraftSavedAt(draft.savedAt);
+    } catch(e) {}
+  },
+
+  hasDraft() {
+    try { return !!localStorage.getItem(this.DRAFT_KEY); } catch(e) { return false; }
+  },
+
+  getDraft() {
+    try { return JSON.parse(localStorage.getItem(this.DRAFT_KEY)); } catch(e) { return null; }
+  },
+
+  clearDraft() {
+    try { localStorage.removeItem(this.DRAFT_KEY); } catch(e) {}
+    const bar = document.getElementById('draftBar');
+    if (bar) bar.classList.remove('show');
+    const el = document.getElementById('draftSavedAt');
+    if (el) el.textContent = '';
+    const btn = document.getElementById('btnSaveDraft');
+    if (btn) { btn.classList.remove('saved'); }
+  },
+
+  _updateDraftSavedAt(isoStr) {
+    const el = document.getElementById('draftSavedAt');
+    if (!el || !isoStr) return;
+    const d = new Date(isoStr);
+    el.textContent = 'Đã lưu ' + d.toLocaleTimeString('vi-VN', {hour:'2-digit',minute:'2-digit'});
+    const btn = document.getElementById('btnSaveDraft');
+    if (btn) {
+      btn.classList.add('saved');
+      setTimeout(() => btn.classList.remove('saved'), 2000);
+    }
+  },
+
+  async restoreDraft() {
+    const draft = this.getDraft();
+    if (!draft) return;
+    if (!window._menuLoaded) await loadMenuData();
+    fillForm(draft.data);
+    if (draft.editMode) {
+      this.editMode    = true;
+      this.editLabel   = draft.editLabel || '';
+      this.editSheetId = draft.editSheetId || '';
+      this._showEditBadge();
+    }
+    this.clearDraft();
+    App.show('form');
+    goTo(0);
+    showToast('✓ Đã khôi phục nháp!', 'ok');
+  },
+
+  discardDraft() {
+    if (!confirm('Bỏ nháp? Dữ liệu chưa lưu sẽ mất.')) return;
+    this.clearDraft();
+    showToast('Đã xóa nháp.', 'ok');
+    this._refreshDraftBar();
+  },
+
+  // Kiểm tra và hiện draft bar trên dashboard
+  _refreshDraftBar() {
+    const bar = document.getElementById('draftBar');
+    if (!bar) return;
+    const draft = this.getDraft();
+    if (draft && (draft.data.tenViet || draft.data.maHP)) {
+      const label = draft.data.tenViet || draft.data.maHP || 'Không tên';
+      document.getElementById('draftLabel').textContent = label;
+      bar.classList.add('show');
+    } else {
+      bar.classList.remove('show');
+    }
+  },
+
+  // Edit mode
+  editMode    : false,
+  editLabel   : '',
+  editSheetId : '',
+
+  startEdit(sheetId, label) {
+    this.editMode    = true;
+    this.editLabel   = label;
+    this.editSheetId = sheetId;
+    this._showEditBadge();
+  },
+
+  cancelEdit() {
+    if (!confirm('Hủy chỉnh sửa? Mọi thay đổi chưa lưu sẽ mất.')) return;
+    this.editMode    = false;
+    this.editLabel   = '';
+    this.editSheetId = '';
+    document.getElementById('editBadge').classList.remove('show');
+    // Reset form
+    resetForm();
+    App.show('dashboard');
+  },
+
+  finishEdit() {
+    this.editMode    = false;
+    this.editLabel   = '';
+    this.editSheetId = '';
+    document.getElementById('editBadge').classList.remove('show');
+    this.clearDraft();
+  },
+
+  _showEditBadge() {
+    const badge = document.getElementById('editBadge');
+    document.getElementById('editBadgeLabel').textContent = this.editLabel;
+    badge.classList.add('show');
+  }
+};
+
+// ── fillForm: điền dữ liệu vào form từ object d ──────────────
+function fillForm(d) {
+  if (!d) return;
+  // Simple fields
+  const setV = (id, val) => {
+    const el=document.getElementById(id);
+    if (!el || val===undefined) return;
+    el.value = val||'';
+    el.dispatchEvent(new Event('input', {bubbles:true}));
+  };
+  const setC = (id, val) => { const el=document.getElementById(id); if(el) el.checked=!!val; };
+  setV('tenViet', d.tenViet); setV('tenAnh', d.tenAnh);
+  setV('maHP', d.maHP); setV('maTuQuan', d.maTuQuan);
+  setV('hocKy', d.hocKy); setV('khoaDT', d.khoaDT);
+  setV('trinhDo', d.trinhDo); setV('khoiKT', d.khoiKT);
+  setV('loaiHP', d.loaiHP); setV('nganhDT', d.nganhDT);
+  setV('chuyenNganh', d.chuyenNganh); setV('donVi', d.donVi);
+  setV('tcTong', d.tcTong); setV('tcLT', d.tcLT); setV('tcTH', d.tcTH);
+  // Sau khi set tcLT/tcTH, chạy calcTC để cập nhật display
+  calcTC();
+  // Nếu data cũ có giá trị override, hiển thị lại
+  if(d.tietLT){
+    const el=document.getElementById('tietLT');
+    const hid=document.getElementById('tietLT_val');
+    if(el) el.textContent=d.tietLT+' tiết'; if(hid) hid.value=d.tietLT;
+  }
+  if(d.tietTNTH){
+    const el=document.getElementById('tietTNTH');
+    const hid=document.getElementById('tietTNTH_val');
+    if(el) el.textContent=d.tietTNTH+' tiết'; if(hid) hid.value=d.tietTNTH;
+  }
+  if(d.gioTuHoc){
+    const el=document.getElementById('gioTuHoc');
+    const hid=document.getElementById('gioTuHoc_val');
+    if(el) el.textContent=d.gioTuHoc+' giờ'; if(hid) hid.value=d.gioTuHoc;
+  }
+  if(d.ects){
+    const el=document.getElementById('ectsDisplay');
+    const hid=document.getElementById('ects');
+    if(el) el.textContent=d.ects; if(hid) hid.value=d.ects;
+  }
+  setV('hpTienQuyet', d.hpTienQuyet); setV('hpTruoc', d.hpTruoc); setV('hpSongHanh', d.hpSongHanh);
+  setV('moTa', d.moTa); setV('loaiDK', d.loaiDK);
+  setV('hkApDung', d.hkApDung); setV('namHocApDung', d.namHocApDung);
+  setTimeout(()=>{ updateQuyDinh(); updateHuongDan(); }, 50);
+  setV('phamViTrinhDo', d.phamViTrinhDo||''); setV('phamViNganh', d.phamViNganh||'');
+  setC('pdLanDau', d.pdLanDau); setC('pdCapNhat', d.pdCapNhat);
+  setV('pdLanThu', d.pdLanThu); setV('ngayPD', d.ngayPD); setV('ngayCapNhat', d.ngayCapNhat);
+  setV('truongKhoa', d.truongKhoa); setV('truongBM', d.truongBM); setV('chunhiem', d.chunhiem);
+  // Checkboxes hình thức
+  setC('htTrucTiep',  (d.hinhThuc||[]).includes('Trực tiếp'));
+  setC('htTrucTuyen', (d.hinhThuc||[]).includes('Trực tuyến (online)'));
+  setC('htThayDoi',   (d.hinhThuc||[]).includes('Thay đổi theo HK'));
+  syncNganh(d.nganhDT||'');
+
+  // ── Dynamic tables: gọi đúng add*() rồi set value ──
+  const setInputs = (tr, vals) => {
+    const els = tr.querySelectorAll('input,select,textarea');
+    vals.forEach((v,i) => {
+      if (els[i] === undefined) return;
+      els[i].value = String(v||'');
+      // Dispatch 'input' event để browser nhận datalist và trigger autocomplete
+      els[i].dispatchEvent(new Event('input', {bubbles:true}));
+    });
+  };
+  const fillByAdd = (tbodyId, dataArr, addFn) => {
+    document.getElementById(tbodyId).innerHTML = '';
+    (dataArr||[]).forEach(r => {
+      addFn();
+      const tb = document.getElementById(tbodyId);
+      const tr = tb.lastElementChild;
+      if (!tr) return;
+      let row = Array.isArray(r) ? [...r] : [r];
+      const hhMap = {
+        'GS. TS.':'GS.TS.','GS.TS.':'GS.TS.','GS TS':'GS.TS.',
+        'PGS. TS.':'PGS.TS.','PGS.TS.':'PGS.TS.','PGS TS':'PGS.TS.',
+        'TS.':'TS.','Tiến sĩ':'TS.',
+        'ThS.':'ThS.','Th.S.':'ThS.','Thạc sĩ':'ThS.',
+        'KS.':'KS.','CN.':'CN.'
+      };
+      if (tbodyId === 'gvBody') {
+        // Auto-repair format:
+        // Format đúng:  [hocham, ten, email, donvi]          — 4 phần tử
+        // Format cũ 5:  [STT, hocham, ten, email, donvi]     — bỏ STT đầu
+        // Format lệch:  [hocham, '', ten, email, donvi]      — ten bị đẩy sang
+        if (row.length >= 5) {
+          // Có STT ở đầu → bỏ đi
+          row = [row[1]||'', row[2]||'', row[3]||'', row[4]||''];
+        }
+        const isEmail = s => s && s.includes('@');
+        if ((!row[1] || row[1]==='') && row[2] && !isEmail(row[2])) {
+          // ten trống, row[2] là tên → shift
+          row = [row[0], row[2], row[3]||'', row[4]||''];
+        }
+        // Nếu hocham trống → thử tách từ đầu tên
+        if ((!row[0] || row[0]==='') && row[1]) {
+          const ten = row[1];
+          for (const [variant, std] of Object.entries(hhMap)) {
+            if (ten.startsWith(variant+' ') || ten === variant) {
+              row[0] = std;
+              row[1] = ten.substring(variant.length).trim();
+              break;
+            }
+          }
+        }
+        if (row[0] && hhMap[row[0]]) row[0] = hhMap[row[0]];
+        // Fill bằng selector cụ thể — tránh lệch index
+        const sel    = tr.querySelector('select.sl-hocham');
+        const inputs = tr.querySelectorAll('input');
+        if (sel) sel.value = row[0] || '';
+        if (inputs[0]) inputs[0].value = row[1] || '';
+        if (inputs[1]) inputs[1].value = row[2] || '';
+        if (inputs[2]) inputs[2].value = row[3] || '';
+      } else {
+        setInputs(tr, row);
+      }
+    });
+  };
+
+  fillByAdd('gvBody',      d.giangVien,  addGV);
+  fillByAdd('cloBody',     d.clo,        addCLO);
+  fillByAdd('chuongBody',  d.chuong,     addChuong);
+  fillByAdd('chiTietBody', d.chiTiet,    addChiTiet);
+  fillByAdd('ppBody',      d.phuongPhap, addPP);
+  fillByAdd('dgBody',      d.danhGia,    addDG)
+  // Nguồn học liệu — gọi đúng hàm addGT/addTL/addPM rồi set value
+  // Cách này đảm bảo template HTML và logic STT hoàn toàn giống khi user bấm nút
+  const toStr = r => typeof r==='string' ? r : (Array.isArray(r) ? (r[1]||r[0]||'') : String(r||''));
+  const setLastInput = (tbodyId, val) => {
+    const tb  = document.getElementById(tbodyId);
+    const inp = tb && tb.lastElementChild && tb.lastElementChild.querySelector('input[type=text],input:not([type])');
+    if (inp) inp.value = val;
+  };
+
+  document.getElementById('gtBody').innerHTML = '';
+  (d.giaoTrinh||[]).forEach(r => { addGT(); setLastInput('gtBody', toStr(r)); });
+
+  document.getElementById('tlBody').innerHTML = '';
+  (d.taiLieu||[]).forEach(r => { addTL(); setLastInput('tlBody', toStr(r)); });
+
+  document.getElementById('pmBody').innerHTML = '';
+  (d.phanMem||[]).forEach(r => { addPM(); setLastInput('pmBody', toStr(r)); });
+
+  // Sync dl-gv từ tên GV trong bảng (bổ sung cho trường hợp GiangVien sheet trống)
+  _syncGvDatalist();
+}
+
+function _syncGvDatalist() {
+  // Lấy tất cả tên GV đang có trong bảng → thêm vào datalist dl-gv
+  const dl = document.getElementById('dl-gv');
+  if (!dl) return;
+  const existing = new Set(Array.from(dl.querySelectorAll('option')).map(o=>o.value));
+  document.querySelectorAll('#gvBody tr').forEach(tr => {
+    const inputs = tr.querySelectorAll('input[type=text],input:not([type])');
+    if (inputs[0]) {
+      const ten = inputs[0].value.trim();
+      if (ten && !existing.has(ten)) {
+        const opt = document.createElement('option');
+        opt.value = ten;
+        dl.appendChild(opt);
+        existing.add(ten);
+      }
+    }
+  });
+}
+
+// ── resetForm: xóa sạch form ─────────────────────────────────
+function resetForm() {
+  document.querySelectorAll('#mod-form input[type=text],#mod-form input[type=number],#mod-form input[type=email],#mod-form input[type=date],#mod-form textarea,#mod-form select').forEach(el=>{
+    if(el.tagName==='SELECT') el.selectedIndex=0; else el.value='';
+  });
+  document.querySelectorAll('#mod-form input[type=checkbox]').forEach(el=>el.checked=false);
+  syncNganh('');
+  ['gvBody','cloBody','chuongBody','chiTietBody','ppBody','dgBody','gtBody','tlBody','pmBody'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.innerHTML='';
+  });
+  addGV(); addGV(); addCLO(); addCLO(); addCLO();
+  addChuong(); addChuong(); addChiTiet(); addPP(); addDG(); addDG(); addGT(); addTL();
+  _hoanThanhDone = false;
+  document.getElementById('btnLamTiep').disabled = true;
+  document.getElementById('btnHoanThanh').disabled = false;
+  document.getElementById('btnHoanThanh').textContent = '✓ Hoàn thành';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// APP — Module manager
+// Đây là trung tâm điều hướng. Mỗi module là 1 <div id="mod-xxx">.
+// Để thêm module mới: tạo HTML + gọi App.show('xxx') ở đâu đó.
+//
+// Quy tắc:
+//   - Module form: sidebar hiện nav-form-items + progress bar
+//   - Module khác: sidebar chỉ hiện navHome
+// ═══════════════════════════════════════════════════════════════
+const App = {
+  // Danh sách module đã đăng ký — thêm tên vào đây khi tạo module mới
+  modules: ['dashboard','library','form'],
+
+  current: null,
+
+  show(name) {
+    if (!this.modules.includes(name)) { console.warn('App.show: unknown module', name); return; }
+    this.current = name;
+
+    // Toggle visibility
+    this.modules.forEach(m => {
+      const el = document.getElementById('mod-'+m);
+      if (el) el.classList.toggle('mod-active', m === name);
+    });
+
+    // Sidebar: ẩn/hiện form nav items
+    const formItems = document.getElementById('navFormItems');
+    const progressBar = document.querySelector('.progress-bar');
+    const isForm = (name === 'form');
+    if (formItems)    formItems.style.display = isForm ? '' : 'none';
+    if (progressBar)  progressBar.style.display = isForm ? '' : 'none';
+
+    // Highlight navHome khi không ở form
+    const navHome = document.getElementById('navHome');
+    if (navHome) navHome.classList.toggle('active', !isForm);
+
+    // Reset section highlight khi vào form
+    if (isForm) {
+      document.querySelectorAll('#navFormItems .nav-item').forEach((n,i) => n.classList.toggle('active', i===currentSection));
+    }
+
+    // Khi về dashboard → kiểm tra nháp
+    if (name === 'dashboard') {
+      FormState._refreshDraftBar();
+    }
+    // Hiện/ẩn khu vực Lưu nháp ở sidebar
+    const sda = document.getElementById('saveDraftArea');
+    if (sda) sda.style.display = (name === 'form') ? '' : 'none';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════
+// LIBRARY — Module thư viện file
+// ═══════════════════════════════════════════════════════════════
+const Library = {
+  type: null,    // 'decuong' | 'dctq'
+  _data: [],     // cache
+
+  async open(type) {
+    this.type = type;
+    const titles = { dctq:'📋 Bản mô tả học phần', decuong:'📚 Đề cương chi tiết', edit:'✏️ Chọn version để sửa' };
+    document.getElementById('libTitle').textContent = titles[type] || 'Danh sách file';
+    document.getElementById('libSearch').value = '';
+    this._setState('loading');
+    App.show('library');
+
+    if (gasNotConfigured()) { this._setState('error', 'Chưa cấu hình GAS URL'); return; }
+    // mode 'edit' dùng getSheetFiles (có sheetId để load lại)
+    const action = type === 'edit' ? 'getSheetFiles' : 'getMyFiles';
+    const _uEmail = window._currentUser?.email || '';
+    const _uName  = window._currentUser?.name  || '';
+    const payload = type === 'edit'
+      ? { action, userEmail: _uEmail, userName: _uName }
+      : { action: 'getMyFiles', fileType: type, userEmail: _uEmail, userName: _uName };
+    const res = await callGAS(payload, 30000);
+    if (!res) {
+      this._setState('error', '❌ Không nhận được phản hồi từ GAS.<br><small>Kiểm tra: GAS URL đúng chưa? GAS đã deploy chưa?</small>');
+      return;
+    }
+    if (!res.success) {
+      this._setState('error', '❌ GAS báo lỗi: ' + (res.message || 'Unknown error'));
+      return;
+    }
+    this._data = res.files || [];
+    this._render(this._data);
+  },
+
+  filter() {
+    const q = document.getElementById('libSearch').value.toLowerCase().trim();
+    this._render(q ? this._data.filter(r =>
+      (r.tenHP||'').toLowerCase().includes(q) || (r.maHP||'').toLowerCase().includes(q)
+    ) : this._data);
+  },
+
+  _setState(state, msg) {
+    const st = document.getElementById('libState');
+    const tb = document.getElementById('libTable');
+    if (state === 'loading') {
+      st.innerHTML = '<div class="icon">⏳</div><div>Đang tải danh sách...</div>';
+      st.style.display='block'; tb.style.display='none';
+    } else if (state === 'empty') {
+      st.innerHTML = '<div class="icon">📂</div><div>Chưa có file nào được lưu</div>';
+      st.style.display='block'; tb.style.display='none';
+    } else if (state === 'error') {
+      st.innerHTML = '<div class="icon">⚠️</div><div style="color:var(--danger);margin-bottom:12px">' + (msg||'Lỗi') + '</div>'
+        + '<button onclick="Library.open(Library.type)" style="padding:7px 16px;border-radius:6px;border:1.5px solid var(--border);background:#fff;cursor:pointer;font-size:13px;font-weight:600">↺ Thử lại</button>';
+      st.style.display='block'; tb.style.display='none';
+    } else {
+      st.style.display='none'; tb.style.display='table';
+    }
+  },
+
+  _render(rows) {
+    if (!rows.length) { this._setState('empty'); return; }
+    this._setState('ok');
+    // Ẩn/hiện cột Sửa
+    const isEdit = this.type === 'edit';
+    document.getElementById('libEditCol').style.display = isEdit ? '' : 'none';
+    const tbody = document.getElementById('libBody');
+    tbody.innerHTML = '';
+    rows.forEach((r, i) => {
+      const tr = document.createElement('tr');
+      const _libType = this.type; // 'dctq' | 'decuong' | 'edit'
+      const linkCell = r.docUrl
+        ? `<a class="dl-btn" href="${r.docUrl}" target="_blank">📄 Tải Word</a>`
+        : (r.sheetId
+          ? `<button class="dl-btn" onclick="Library.exportFromSheet('${r.sheetId}','${_libType}',this)">📄 Xuất Word</button>`
+          : `<span style="color:var(--muted);font-size:12px">Chưa có</span>`);
+      const editCell = isEdit
+        ? (r.sheetId
+          ? `<button class="edit-btn" data-sid="${r.sheetId}" data-lbl="${(r.tenHP||'')} — ${r.version||''}" onclick="Library.startEdit(this.dataset.sid,this.dataset.lbl)">✏️ Sửa</button>`
+          : `<span style="color:var(--muted);font-size:12px">N/A</span>`)
+        : '';
+      tr.innerHTML = `
+        <td class="c-stt">${i+1}</td>
+        <td>
+          <strong>${r.tenHP||'—'}</strong>
+          ${r.maHP ? '<br><span style="color:var(--muted);font-size:12px">' + r.maHP + '</span>' : ''}
+        </td>
+        <td class="c-ver"><span class="ver-pill">${r.version||'—'}</span></td>
+        <td class="c-link">${linkCell}</td>
+        ${isEdit ? '<td class="c-edit">'+editCell+'</td>' : ''}`;
+      tbody.appendChild(tr);
+    });
+  },
+
+  async exportFromSheet(sheetId, type, btn) {
+    const origText = btn.textContent;
+    btn.textContent = '⏳ Đang tải...';
+    btn.disabled = true;
+    try {
+      if (!window._menuLoaded) await loadMenuData();
+      const res = await callGAS({ action: 'loadDecuong', sheetId }, 20000);
+      if (!res || !res.success) { showToast('❌ Không tải được dữ liệu', 'err'); return; }
+      // Điền data vào form tạm để dùng hàm export hiện có
+      fillForm(res.data);
+      await new Promise(r => setTimeout(r, 300));
+      if (type === 'dctq') {
+        await exportWordDCTQ();
+      } else {
+        await exportWord();
+      }
+      showToast('✅ Xuất Word thành công!', 'ok');
+    } catch(e) {
+      showToast('❌ Lỗi xuất Word: ' + e.message, 'err');
+    } finally {
+      btn.textContent = origText;
+      btn.disabled = false;
+    }
+  },
+
+  async startEdit(sheetId, label) {
+    showToast('⏳ Đang tải dữ liệu...', 'ok');
+    // Đảm bảo loadMenuData đã chạy xong → datalist có data trước khi fillForm
+    if (!window._menuLoaded) await loadMenuData();
+    const res = await callGAS({ action: 'loadDecuong', sheetId }, 20000);
+    if (!res || !res.success) {
+      showToast('❌ ' + ((res && res.message) || 'Không tải được dữ liệu'), 'err');
+      return;
+    }
+    resetForm();
+    fillForm(res.data);
+    FormState.startEdit(sheetId, label);
+    App.show('form');
+    goTo(0);
+    showToast('✓ Đã tải dữ liệu — hãy chỉnh sửa và nhấn Hoàn thành', 'ok');
+  }
+};
+
+async function hashPass(pass){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pass));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function doSignup(){
+  const name=v('signupName'),email=v('signupEmail'),msgv=v('signupMsgv'),pass=v('signupPass'),pass2=v('signupPass2');
+  if(!name){setMsg('msgSignup','Vui lòng nhập họ tên.','err');return;}
+  if(!email||!email.includes('@')){setMsg('msgSignup','Email không hợp lệ.','err');return;}
+  if(!msgv){setMsg('msgSignup','Vui lòng nhập Mã số giảng viên (MSGV).','err');return;}
+  if(pass.length<6){setMsg('msgSignup','Mật khẩu tối thiểu 6 ký tự.','err');return;}
+  if(pass!==pass2){setMsg('msgSignup','Mật khẩu xác nhận không khớp.','err');return;}
+  if(gasNotConfigured()){setMsg('msgSignup','⚠ Chưa cấu hình GAS URL.','err');return;}
+  setMsg('msgSignup','Đang kiểm tra và đăng ký...','');
+  const hashed=await hashPass(pass);
+  const res=await callGAS({action:'signup',name,email,msgv,pass:hashed,timestamp:new Date().toISOString()});
+  if(res&&res.success){
+    const user={name,email}; window._currentUser=user;
+    sessionStorage.setItem('dcUser',JSON.stringify(user));
+    setMsg('msgSignup','✓ Đăng ký thành công!','ok');
+    setTimeout(()=>showApp(user),700);
+  } else { setMsg('msgSignup',res?res.message:'Lỗi kết nối.','err'); }
+}
+async function doLogin(){
+  const email=v('loginEmail'),pass=v('loginPass');
+  if(!email||!pass){setMsg('msgLogin','Vui lòng nhập đủ email và mật khẩu.','err');return;}
+  if(gasNotConfigured()){setMsg('msgLogin','⚠ Chưa cấu hình GAS URL.','err');return;}
+  setMsg('msgLogin','Đang đăng nhập...','');
+  const hashed=await hashPass(pass);
+  const res=await callGAS({action:'login',email,pass:hashed});
+  if(res&&res.success){
+    const user={name:res.name||email.split('@')[0],email};
+    window._currentUser=user; sessionStorage.setItem('dcUser',JSON.stringify(user));
+    showApp(user);
+  } else { setMsg('msgLogin',res?res.message:'Lỗi kết nối.','err'); }
+}
+function doSignOut(){ window._currentUser=null; sessionStorage.removeItem('dcUser'); showAuth(); }
+
+// ══ QUÊN MẬT KHẨU ══
+async function doForgotPass(){
+  const email=v('resetEmail');
+  if(!email||!email.includes('@')){setMsg('msgReset','Email không hợp lệ.','err');return;}
+  if(gasNotConfigured()){setMsg('msgReset','⚠ Chưa cấu hình GAS URL.','err');return;}
+  const btn=document.getElementById('btnForgot');
+  btn.disabled=true; setMsg('msgReset','Đang gửi yêu cầu...','');
+  const res=await callGAS({action:'forgotPass',email});
+  btn.disabled=false;
+  if(res&&res.success){ setMsg('msgReset','✓ '+res.message,'ok'); }
+  else { setMsg('msgReset',res?res.message:'Lỗi kết nối.','err'); }
+}
+
+// ══ QUÊN MẬT KHẨU ══
+async function doRequestOTP(){
+  const email=v('resetEmail');
+  if(!email||!email.includes('@')){setMsg('msgReset','Email không hợp lệ.','err');return;}
+  if(gasNotConfigured()){setMsg('msgReset','⚠ Chưa cấu hình GAS URL.','err');return;}
+  setMsg('msgReset','Đang gửi mã OTP...','');
+  document.getElementById('btnRequestOTP').disabled=true;
+  const res=await callGAS({action:'resetPass',email});
+  document.getElementById('btnRequestOTP').disabled=false;
+  if(res&&res.success){
+    setMsg('msgReset',res.message,'ok');
+    document.getElementById('otpPanel').style.display='block';
+  } else {
+    setMsg('msgReset',res?res.message:'Lỗi kết nối.','err');
+    // Nếu tài khoản đã tồn tại, gợi ý đăng nhập
+    if(res&&res.alreadyExists) setMsg('msgReset',res.message+' <a href="#" onclick="switchTab("login");return false;">Đăng nhập ngay</a>','err');
+  }
+}
+async function doResetPass(){
+  const email=v('resetEmail'),otp=v('otpCode'),p1=v('newPass1'),p2=v('newPass2');
+  if(!otp||otp.length!==6){setMsg('msgReset','Mã OTP phải đủ 6 số.','err');return;}
+  if(p1.length<6){setMsg('msgReset','Mật khẩu mới tối thiểu 6 ký tự.','err');return;}
+  if(p1!==p2){setMsg('msgReset','Mật khẩu xác nhận không khớp.','err');return;}
+  setMsg('msgReset','Đang xử lý...','');
+  const hashed=await hashPass(p1);
+  const res=await callGAS({action:'changePass',email,otp,newPass:hashed});
+  if(res&&res.success){
+    setMsg('msgReset','✓ '+res.message+' Vui lòng đăng nhập lại.','ok');
+    document.getElementById('otpPanel').style.display='none';
+    setTimeout(()=>switchTab('login'),2000);
+  } else { setMsg('msgReset',res?res.message:'Lỗi kết nối.','err'); }
+}
+
+// ══ ĐỔI MẬT KHẨU (trong app) ══
+function openChangePass(){
+  const modal=document.getElementById('modalChangePass');
+  modal.style.display='flex';
+  ['cpOldPass','cpNewPass1','cpNewPass2'].forEach(id=>{document.getElementById(id).value='';});
+  setMsg('msgChangePass','','');
+}
+function closeChangePass(){ document.getElementById('modalChangePass').style.display='none'; }
+async function doChangePass(){
+  const email=window._currentUser&&window._currentUser.email;
+  const oldP=v('cpOldPass'),p1=v('cpNewPass1'),p2=v('cpNewPass2');
+  if(!oldP){setMsg('msgChangePass','Vui lòng nhập mật khẩu hiện tại.','err');return;}
+  if(p1.length<6){setMsg('msgChangePass','Mật khẩu mới tối thiểu 6 ký tự.','err');return;}
+  if(p1!==p2){setMsg('msgChangePass','Mật khẩu xác nhận không khớp.','err');return;}
+  setMsg('msgChangePass','Đang xử lý...','');
+  const [hashedOld,hashedNew]=await Promise.all([hashPass(oldP),hashPass(p1)]);
+  const res=await callGAS({action:'changePass',email,oldPass:hashedOld,newPass:hashedNew});
+  if(res&&res.success){
+    setMsg('msgChangePass','✓ '+res.message,'ok');
+    setTimeout(closeChangePass,1500);
+  } else { setMsg('msgChangePass',res?res.message:'Lỗi kết nối.','err'); }
+}
+
+// ══ MODAL ══
+function confirmKetThuc(){ document.getElementById('modalKetThuc').classList.add('show'); }
+function closeModal(){ document.getElementById('modalKetThuc').classList.remove('show'); }
+function doKetThuc(){ closeModal(); doSignOut(); }
+
+function manualSaveDraft() {
+  const d = collectAllData();
+  if (!d.tenViet && !d.maHP) { showToast('Form đang trống, chưa có gì để lưu.','err'); return; }
+  FormState.saveDraft();
+  showToast('💾 Đã lưu nháp!', 'ok');
+}
+
+function confirmSignOut() {
+  const d = collectAllData();
+  const hasFormData = App.current === 'form' && (d.tenViet || d.maHP);
+  if (hasFormData) {
+    const choice = confirm('Bạn có muốn lưu nháp trước khi thoát không?\n\n• OK → Lưu nháp rồi thoát\n• Hủy → Thoát không lưu');
+    if (choice) FormState.saveDraft();
+  }
+  doSignOut();
+}
+
+function startNewForm() {
+  // Xóa edit mode nếu đang sửa
+  FormState.editMode    = false;
+  FormState.editLabel   = '';
+  FormState.editSheetId = '';
+  document.getElementById('editBadge').classList.remove('show');
+  // Reset sạch form
+  resetForm();
+  App.show('form');
+  goTo(0);
+}
+
+function goHomeFromForm(){
+  const d = collectAllData();
+  const hasData = d.tenViet || d.maHP || d.moTa;
+  if (hasData) {
+    // Auto-save nháp, không hỏi — user có thể khôi phục từ dashboard
+    FormState.saveDraft();
+    showToast('💾 Đã tự lưu nháp', 'ok');
+  }
+  App.show('dashboard');
+}
+
+// ══ NAVIGATION ══
+let currentSection=0;
+// ── Định nghĩa field cần highlight theo từng section ──
+const SECTION_FIELDS = [
+  // 0: Thông tin tổng quát
+  ['tenViet','tenAnh','maHP','trinhDo','loaiHP','khoiKT','tcTong','tcLT'],
+  // 1: Giảng viên — dynamic table, kiểm tra khác
+  [],
+  // 2: Mô tả
+  ['moTa'],
+  // 3: CLO — dynamic
+  [],
+  // 4: Nội dung — dynamic
+  [],
+  // 5: Phương pháp — dynamic
+  [],
+  // 6: Đánh giá — dynamic
+  [],
+  // 7: Nguồn học liệu — optional
+  [],
+  // 8: Quy định
+  ['loaiDK'],
+  // 9: Hoàn tất — kiểm tra required
+  ['truongKhoa','truongBM','chunhiem','ngayPD'],
+];
+
+function highlightEmptyFields(sectionIdx) {
+  // Xóa highlight cũ trong toàn form
+  document.querySelectorAll('.field-empty').forEach(el => el.classList.remove('field-empty'));
+  document.querySelectorAll('.field-empty-label').forEach(el => el.remove());
+
+  const fields = SECTION_FIELDS[sectionIdx] || [];
+  let emptyCount = 0;
+  fields.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const val = el.tagName === 'SELECT' ? el.value : el.value.trim();
+    if (!val) {
+      el.classList.add('field-empty');
+      // Thêm label nhỏ bên dưới
+      const hint = document.createElement('span');
+      hint.className = 'field-empty-label';
+      hint.textContent = '⚠ Chưa điền';
+      el.parentNode.insertBefore(hint, el.nextSibling);
+      emptyCount++;
+    }
+  });
+  return emptyCount;
+}
+
+function goTo(idx){
+  // Nếu đang nhấn Tiếp theo (idx > currentSection) → highlight fields trống section hiện tại
+  if (typeof currentSection !== 'undefined' && idx > currentSection) {
+    highlightEmptyFields(currentSection);
+  }
+  // Đảm bảo đang ở module form
+  if (App.current !== 'form') App.show('form');
+  document.querySelectorAll('.section').forEach((s,i)=>s.classList.toggle('active',i===idx));
+  // Chỉ toggle active cho nav items trong form (không ảnh hưởng navHome)
+  document.querySelectorAll('#navFormItems .nav-item').forEach((n,i)=>n.classList.toggle('active',i===idx));
+  currentSection=idx;
+  document.getElementById('progressFill').style.width=((idx+1)/10*100)+'%';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ══ DYNAMIC TABLES ══
+function addRow(tbodyId,cells){ const tb=document.getElementById(tbodyId); const tr=document.createElement('tr'); tr.innerHTML=cells(tb.rows.length+1); tb.appendChild(tr); }
+function delRow(btn){ btn.closest('tr').remove(); }
+function addGV(){ addRow('gvBody',idx=>`<td>${idx}</td><td><select class="sl-hocham"><option value="">-- Học hàm --</option><option value="GS.TS.">GS.TS.</option><option value="PGS.TS.">PGS.TS.</option><option value="TS.">TS.</option><option value="ThS.">ThS.</option><option value="KS.">KS.</option><option value="CN.">CN.</option></select><input type="text" placeholder="Họ và tên" list="dl-gv" autocomplete="off" style="margin-top:4px"/></td><td><input type="email" placeholder="email@..."/></td><td><input type="text" placeholder="Bộ môn/Khoa" list="dl-bomon" autocomplete="off"/></td><td><button class="btn-del" onclick="delRow(this)">✕</button></td>`); }
+function addCLO(){ addRow('cloBody',idx=>`<td><select style="width:75px"><option value="">PLO</option><option>PLO 1</option><option>PLO 2</option><option>PLO 3</option><option>PLO 4</option><option>PLO 5</option><option>PLO 6</option><option>PLO 7</option><option>PLO 8</option><option>PLO 9</option></select></td><td><input type="text" placeholder="CLO${idx}" style="width:65px"/></td><td><textarea placeholder="Người học có khả năng..."></textarea></td><td><input type="text" placeholder="C3" style="width:60px"/></td><td><button class="btn-del" onclick="delRow(this)">✕</button></td>`); }
+function addChuong(){ addRow('chuongBody',idx=>`<td>${idx}</td><td><input type="text" placeholder="Tên chương/bài"/></td><td><input type="text" placeholder="CLO1, CLO2"/></td><td><input type="number" style="width:55px"/></td><td><input type="number" style="width:55px"/></td><td><input type="number" style="width:55px"/></td><td><input type="number" style="width:55px"/></td><td><button class="btn-del" onclick="delRow(this)">✕</button></td>`); }
+function addChiTiet(){ addRow('chiTietBody',_=>`<td><textarea placeholder="Chương 1. xx&#10;1.1. xx..."></textarea></td><td><textarea placeholder="Đọc tài liệu [1] trang..."></textarea></td><td><button class="btn-del" onclick="delRow(this)">✕</button></td>`); }
+function addPP(){ addRow('ppBody',_=>`<td><input type="text" placeholder="Thuyết trình" list="dl-ppgd" autocomplete="off"/></td><td><input type="text" placeholder="Đọc trước tài liệu" list="dl-ppht" autocomplete="off"/></td><td><input type="text" placeholder="CLO1"/></td><td><input type="text" placeholder="CLO2"/></td><td><input type="text" placeholder="CLO3"/></td><td><input type="text" placeholder="CLO4"/></td><td><button class="btn-del" onclick="delRow(this)">✕</button></td>`); }
+function addDG(){ addRow('dgBody',_=>`<td><select><option value="">-- Chọn --</option><option>Thi giữa kỳ</option><option>Báo cáo</option><option>Thi cuối kỳ</option><option>Bài tập nhóm</option><option>Kiểm tra thường xuyên</option></select></td><td><input type="text" placeholder="Tuần 8"/></td><td><input type="text" placeholder="CLO1, CLO2"/></td><td><input type="number" placeholder="%" style="width:55px"/></td><td><input type="text" placeholder="Theo đáp án / Rubrics số..."/></td><td><button class="btn-del" onclick="delRow(this)">✕</button></td>`); }
+function addGT(){ addRow('gtBody',idx=>`<td>[${idx}]</td><td><input type="text" placeholder="Tên tác giả, Tên giáo trình, NXB, Năm"/></td><td><button class="btn-del" onclick="delRow(this)">✕</button></td>`); }
+function addTL(){ addRow('tlBody',idx=>`<td>[${idx+1}]</td><td><input type="text" placeholder="Tên tác giả, Tên tài liệu, NXB, Năm"/></td><td><button class="btn-del" onclick="delRow(this)">✕</button></td>`); }
+function addPM(){ addRow('pmBody',idx=>`<td>[${idx}]</td><td><input type="text" placeholder="Tên phần mềm"/></td><td><button class="btn-del" onclick="delRow(this)">✕</button></td>`); }
+
+// ══ COLLECT DATA ══
+function getGVData(){
+  // Đọc bảng GV bằng selector cụ thể — tránh lệch index
+  const rows=[];
+  document.getElementById('gvBody').querySelectorAll('tr').forEach(tr=>{
+    const sel   = tr.querySelector('select.sl-hocham');
+    const inputs= tr.querySelectorAll('input');
+    if(!sel && !inputs.length) return;
+    rows.push([
+      sel    ? sel.value            : '',  // hocham
+      inputs[0] ? inputs[0].value  : '',  // ten
+      inputs[1] ? inputs[1].value  : '',  // email
+      inputs[2] ? inputs[2].value  : '',  // donvi
+    ]);
+  });
+  return rows;
+}
+function getTableData(tbodyId){
+  const rows=[];
+  document.getElementById(tbodyId).querySelectorAll('tr').forEach(tr=>{
+    const cells=[]; tr.querySelectorAll('input,select,textarea').forEach(el=>cells.push(el.value||'')); rows.push(cells);
+  });
+  return rows;
+}
+// Dành riêng cho gtBody/tlBody/pmBody: mỗi row chỉ có 1 input text
+function getNguonData(tbodyId){
+  const rows=[];
+  document.getElementById(tbodyId).querySelectorAll('tr').forEach(tr=>{
+    const inp=tr.querySelector('input[type=text],input:not([type])');
+    if(inp) rows.push(inp.value||'');
+  });
+  return rows;
+}
+function collectAllData(){
+  const ht=[c('htTrucTiep')&&'Trực tiếp',c('htTrucTuyen')&&'Trực tuyến (online)',c('htThayDoi')&&'Thay đổi theo HK'].filter(Boolean);
+  return {
+    tenViet:v('tenViet'),tenAnh:v('tenAnh'),maHP:v('maHP'),maTuQuan:v('maTuQuan'),
+    hocKy:v('hocKy'),khoaDT:v('khoaDT'),
+    trinhDo:v('trinhDo'),khoiKT:v('khoiKT'),loaiHP:v('loaiHP'),nganhDT:v('nganhDT'),chuyenNganh:v('chuyenNganh'),donVi:v('donVi'),
+    tcTong:v('tcTong'),tcLT:v('tcLT'),tcTH:v('tcTH'),
+    tietLT:v('tietLT_val')||document.getElementById('tietLT_val')?.value||'',
+    tietTNTH:v('tietTNTH_val')||document.getElementById('tietTNTH_val')?.value||'',
+    gioTuHoc:v('gioTuHoc_val')||document.getElementById('gioTuHoc_val')?.value||'',
+    ects:v('ects')||document.getElementById('ects')?.value||'',
+    hpTienQuyet:v('hpTienQuyet'),hpTruoc:v('hpTruoc'),hpSongHanh:v('hpSongHanh'),
+    hinhThuc:ht,moTa:v('moTa'),loaiDK:v('loaiDK'),
+    phamVi:(v('nganhDT')&&v('phamViTrinhDo')?v('nganhDT')+', '+v('phamViTrinhDo'):(v('phamViNganh')&&v('phamViTrinhDo')?v('phamViNganh')+', '+v('phamViTrinhDo'):v('phamVi')||'')),
+    pdLanDau:c('pdLanDau'),pdCapNhat:c('pdCapNhat'),pdLanThu:v('pdLanThu'),
+    ngayPD:v('ngayPD'),ngayCapNhat:v('ngayCapNhat'),
+    truongKhoa:v('truongKhoa'),truongBM:v('truongBM'),chunhiem:v('chunhiem'),
+    giangVien:getGVData(),clo:getTableData('cloBody'),
+    chuong:getTableData('chuongBody'),chiTiet:getTableData('chiTietBody'),
+    phuongPhap:getTableData('ppBody'),danhGia:getTableData('dgBody'),
+    giaoTrinh:getNguonData('gtBody'),taiLieu:getNguonData('tlBody'),phanMem:getNguonData('pmBody'),
+    hkApDung:v('hkApDung'),namHocApDung:v('namHocApDung'),
+  };
+}
+
+// ══ GAS CALL ══
+function gasNotConfigured(){ return !window._GAS_URL||window._GAS_URL==='PASTE_YOUR_APPS_SCRIPT_URL_HERE'; }
+function dbg(msg){ console.log('[DBG]',msg); }
+function showHuongDanModal(){
+  const m=document.getElementById('modalHuongDan');
+  if(m){ m.style.display='flex'; }
+}
+// ── GAS URL CONFIG ─────────────────────────────────────
+function previewGasUrl(val) {
+  const el = document.getElementById('gasUrlInput');
+  const ok = val.includes('script.google.com') && val.includes('/exec');
+  el.className = val ? (ok ? 'ok' : 'err') : '';
+}
+function saveGasUrl() {
+  const val = document.getElementById('gasUrlInput').value.trim();
+  if (!val) { updateGasStatus('Chưa nhập URL', 'err'); return; }
+  if (!val.includes('script.google.com') || !val.includes('/exec')) {
+    updateGasStatus('URL không hợp lệ', 'err'); return;
+  }
+  window._GAS_URL = val;
+  updateGasStatus('✓ Đã lưu — đang test...', 'ok');
+  // Test ngay bằng cách gọi action rỗng
+  const cb = '_gastest_' + Date.now();
+  const s  = document.createElement('script');
+  let done = false;
+  window[cb] = (data) => {
+    done = true; delete window[cb]; s.remove();
+    updateGasStatus(data ? '✓ Kết nối OK' : '⚠ Kết nối thất bại', data ? 'ok' : 'err');
+  };
+  s.src = val + '?callback=' + cb;
+  s.onerror = () => { if(!done){ done=true; delete window[cb]; s.remove(); updateGasStatus('❌ Lỗi kết nối', 'err'); }};
+  setTimeout(() => { if(!done){ done=true; delete window[cb]; s.remove(); updateGasStatus('⏱ Timeout kết nối', 'err'); }}, 8000);
+  document.head.appendChild(s);
+}
+function updateGasStatus(msg, type) {
+  const el = document.getElementById('gasStatus');
+  if (!el) return;
+  if (!msg) {
+    // Tự kiểm tra trạng thái hiện tại
+    const url = window._GAS_URL || '';
+    if (!url || url === 'PASTE_YOUR_APPS_SCRIPT_URL_HERE') {
+      el.textContent = '⚠ Chưa có URL'; el.style.color = 'rgba(200,144,42,.8)';
+    } else {
+      el.textContent = '● ' + url.substring(url.indexOf('/s/')+3, url.indexOf('/s/')+13) + '...';
+      el.style.color = 'rgba(255,255,255,.3)';
+    }
+    return;
+  }
+  el.textContent = msg;
+  el.style.color = type === 'ok' ? 'var(--success)' : type === 'err' ? 'var(--danger)' : 'rgba(255,255,255,.5)';
+}
+
+
+async function callGAS(payload, timeoutMs=20000){
+  if(gasNotConfigured()){ dbg('❌ GAS URL chưa cấu hình'); return null; }
+  dbg('→ action: '+payload.action+' (timeout:'+timeoutMs+'ms)');
+  const t0=Date.now();
+  return new Promise(resolve=>{
+    const cb='_cb_'+Date.now()+'_'+Math.random().toString(36).slice(2);
+    const enc=encodeURIComponent(JSON.stringify(payload));
+    const s=document.createElement('script');
+    let done=false;
+    const finish=(data)=>{
+      if(done)return; done=true; delete window[cb]; s.remove();
+      const ms=Date.now()-t0;
+      if(data) dbg('✅ '+payload.action+' OK ('+ms+'ms)');
+      else     dbg('❌ '+payload.action+' FAIL/TIMEOUT ('+ms+'ms)');
+      resolve(data);
+    };
+    window[cb]=(data)=>finish(data);
+    s.src=`${window._GAS_URL}?data=${enc}&callback=${cb}`;
+    s.onerror=(e)=>{ dbg('❌ script onerror: '+payload.action); finish(null); };
+    setTimeout(()=>{ if(!done) dbg('⏱ timeout: '+payload.action); finish(null); }, timeoutMs);
+    document.head.appendChild(s);
+    dbg('   URL length: '+s.src.length+' chars');
+  });
+}
+
+// ══ 3 NUTS CUOI ══
+let _hoanThanhDone = false;
+
+async function doHoanThanh(){
+  // ── Validate required fields ──
+  const required = [
+    { id:'tenViet',   label:'Tên học phần (Tiếng Việt)' },
+    { id:'maHP',      label:'Mã học phần' },
+    { id:'chunhiem',  label:'Chủ nhiệm học phần' },
+  ];
+  const missing = required.filter(f => {
+    const el = document.getElementById(f.id);
+    return !el || !el.value.trim();
+  });
+  if (missing.length > 0) {
+    const labels = missing.map(f => '• ' + f.label).join('\n');
+    alert('⚠ Không thể hoàn thành!\n\nCác thông tin bắt buộc chưa điền:\n' + labels + '\n\nVui lòng quay lại điền đầy đủ.');
+    // Highlight và chuyển về section có lỗi đầu tiên
+    missing.forEach(f => {
+      const el = document.getElementById(f.id);
+      if (el) { el.classList.add('field-empty'); }
+    });
+    // Chuyển về section 0 nếu tenViet/maHP trống, section 9 nếu chỉ thiếu chunhiem
+    const missingIds = missing.map(f=>f.id);
+    if (missingIds.includes('tenViet') || missingIds.includes('maHP')) goTo(0);
+    else goTo(9);
+    return;
+  }
+
+  const btn = document.getElementById('btnHoanThanh');
+  btn.disabled = true;
+  btn.textContent = '⏳ Đang xử lý...';
+  try {
+    const d = collectAllData();
+    const user = window._currentUser || {};
+    // 1. Lưu lên Drive qua JSONP
+    showToast('☁ Đang lưu lên Drive...','ok');
+    if(!gasNotConfigured()){
+      // Edit mode: thêm flag isUpdate để GAS cập nhật Data_all thay vì append
+      const savePayload = {
+        action:'saveDecuong',
+        userEmail:user.email, userName:user.name||user.email,
+        data:d, timestamp:new Date().toISOString(),
+        isUpdate: FormState.editMode,
+        sourceSheetId: FormState.editSheetId || ''
+      };
+      await callGAS(savePayload);
+    }
+    // 2. Lưu DCTQ lên Drive (folder Sheet_DCTQ)
+    if(!gasNotConfigured()){
+      showToast('☁ Đang lưu Bản mô tả lên Drive...','ok');
+      await callGAS({action:'saveDCTQ',userEmail:user.email,userName:user.name||user.email,data:d,timestamp:new Date().toISOString()});
+    }
+    // 3. Xuất 2 file Word & download về máy
+    showToast('📄 Đang tạo file Đề cương chi tiết...','ok');
+    await exportWord();
+    showToast('📄 Đang tạo file Bản mô tả học phần...','ok');
+    try { await exportWordDCTQ(); }
+    catch(eDCTQ){ console.error('exportWordDCTQ error:',eDCTQ); showToast('⚠ Lỗi xuất bản mô tả: '+eDCTQ.message,'err'); }
+    // 4. Mở khóa nút + thông báo rõ ràng
+    _hoanThanhDone = true;
+    FormState.finishEdit(); // Xóa edit mode nếu đang sửa
+    FormState.clearDraft(); // Xóa nháp
+    document.getElementById('btnLamTiep').disabled = false;
+    btn.textContent = '✓ Hoàn thành';
+    showToast('✓ Đã lưu và tải 2 file Word thành công!','ok');
+    setTimeout(()=>alert(`✅ Hoàn thành!
+
+• Đề cương chi tiết (.docx) đã tải về
+• Bản mô tả học phần (.docx) đã tải về
+• Dữ liệu đã lưu lên Google Drive
+
+Hãy kiểm tra thư mục Downloads!`), 300);
+  } catch(e){
+    btn.disabled = false;
+    btn.textContent = '✓ Hoàn thành';
+    showToast('Lỗi: '+e.message,'err');
+  }
+}
+
+function doLamTiep(){
+  if(!_hoanThanhDone){ showToast('Vui lòng nhấn Hoàn thành trước!','err'); return; }
+  if(confirm('Xóa toàn bộ dữ liệu và bắt đầu đề cương mới?')){
+    resetForm();
+    App.show('form');
+    goTo(0);
+    showToast('✓ Sẵn sàng nhập đề cương mới!','ok');
+  }
+}
+
+// ══ EXPORT WORD — theo đúng mẫu template ══
+async function exportWord(){
+  let retries=0;
+  while(!window._docxReady && retries<25){ await new Promise(r=>setTimeout(r,300)); retries++; }
+  if(!window._docxReady||!window.docx) throw new Error('Thư viện docx chưa tải, thử lại sau vài giây.');
+
+  const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,
+    AlignmentType,WidthType,BorderStyle,ShadingType,VerticalAlign,
+    HeightRule,TableLayoutType,PageBreak} = window.docx;
+
+  const d = collectAllData();
+
+  // ── Helpers theo đúng format mẫu ──
+  const FONT = 'Times New Roman';
+  const SZ = 26; // half-points = 13pt
+  const SZ_TITLE = 32; // 16pt
+
+  // Page margins từ template: top=851,right=1134,bottom=284,left=1701
+  const bdr = (color='000000') => ({top:{style:BorderStyle.SINGLE,size:4,color},bottom:{style:BorderStyle.SINGLE,size:4,color},left:{style:BorderStyle.SINGLE,size:4,color},right:{style:BorderStyle.SINGLE,size:4,color}});
+
+  function run(text,opts={}){
+    return new TextRun({text:String(text||''),font:FONT,size:opts.size||SZ,bold:opts.bold||false,italics:opts.italic||false,color:opts.color||undefined});
+  }
+  function para(runs,opts={}){
+    const r = Array.isArray(runs)?runs:[runs];
+    return new Paragraph({
+      alignment:opts.align||AlignmentType.LEFT,
+      indent:opts.indent?{left:opts.indent}:undefined,
+      spacing:{before:opts.before||0,after:opts.after||60},
+      children:r.map(x=>typeof x==='string'?run(x,opts):x)
+    });
+  }
+  function heading(text){
+    return para(run(text,{bold:true,size:SZ}),{before:120,after:60});
+  }
+  function cell(content,w,opts={}){
+    let children;
+    if(Array.isArray(content)){
+      children = content;
+    } else if(typeof content==='string' && content.includes('\n')){
+      // Hỗ trợ xuống hàng trong cell
+      children = content.split('\n').map(line=>para(run(line,{bold:opts.bold,size:opts.size||SZ}),{align:opts.align||AlignmentType.LEFT}));
+    } else {
+      // Convert số sang string để run() xử lý đúng
+      const c = (typeof content==='number') ? String(content) : content;
+      children = [para(typeof c==='string'?run(c,{bold:opts.bold,size:opts.size||SZ}):c,
+        {align:opts.align||(opts.bold||opts.center?AlignmentType.CENTER:AlignmentType.LEFT)})];
+    }
+    return new TableCell({
+      width:{size:w,type:WidthType.DXA},
+      borders:bdr(),
+      verticalAlign:VerticalAlign.CENTER,
+      margins:{top:40,bottom:40,left:80,right:80},
+      shading:opts.bg?{fill:opts.bg,type:ShadingType.CLEAR,color:'auto'}:undefined,
+      children
+    });
+  }
+  function cellSpan(content,w,span,opts={}){
+    return new TableCell({
+      width:{size:w,type:WidthType.DXA},
+      columnSpan:span||1,
+      borders:bdr(),
+      verticalAlign:VerticalAlign.CENTER,
+      margins:{top:40,bottom:40,left:80,right:80},
+      shading:opts.bg?{fill:opts.bg,type:ShadingType.CLEAR,color:'auto'}:undefined,
+      children:[para(run(String(content||''),{bold:opts.bold!==false,size:opts.size||SZ}),{align:opts.align||AlignmentType.CENTER})]
+    });
+  }
+
+  const children = [];
+
+  // ── TIÊU ĐỀ ──
+  children.push(para(run('ĐỀ CƯƠNG HỌC PHẦN',{bold:true,size:SZ_TITLE}),{align:AlignmentType.CENTER,after:60}));
+  children.push(para(run((d.tenViet||'<TÊN HỌC PHẦN>').toUpperCase(),{bold:true,size:SZ_TITLE}),{align:AlignmentType.CENTER,after:200}));
+
+  // ── 1. THÔNG TIN TỔNG QUÁT ──
+  children.push(heading('1. THÔNG TIN TỔNG QUÁT'));
+  children.push(para([run('Tên học phần (tiếng Việt): ',{bold:true}),run((d.tenViet||'').toLowerCase(),{bold:true})],{indent:270}));
+  children.push(para([run('Tên học phần (tiếng Anh): ',{bold:true}),run(d.tenAnh||'',{bold:true})],{indent:270}));
+  children.push(para([run('Trình độ: ',{bold:true}),run(d.trinhDo)],{indent:270}));
+  children.push(para([run('Mã học phần: ',{bold:true}),run(d.maHP),run('          Mã tự quản: ',{bold:true}),run(d.maTuQuan)],{indent:270}));
+  children.push(para([run('Thuộc khối kiến thức: ',{bold:true}),run(d.khoiKT),run('          Loại học phần: ',{bold:true}),run(d.loaiHP)],{indent:270}));
+  children.push(para([run('Đơn vị phụ trách: ',{bold:true}),run(d.donVi)],{indent:270}));
+  children.push(para([run('Số tín chỉ: ',{bold:true}),run(`${d.tcTong} (${d.tcLT}, ${d.tcTH})`),...(d.ects?[run('          '),run('ECTS: ',{bold:true}),run(String(d.ects))]:[])],{indent:270}));
+  children.push(para(run('Phân bố thời gian:',{bold:true}),{indent:270}));
+  children.push(new Paragraph({children:[new TextRun({text:'• Số tiết lý thuyết: '+(d.tietLT?d.tietLT+' tiết':''),size:SZ})],indent:{left:450},spacing:{after:40}}));
+  children.push(new Paragraph({children:[new TextRun({text:'• Số tiết thí nghiệm/thực hành (TN/TH): '+(d.tietTNTH?d.tietTNTH+' tiết':''),size:SZ})],indent:{left:450},spacing:{after:40}}));
+  children.push(new Paragraph({children:[new TextRun({text:'• Số giờ tự học: '+(d.gioTuHoc?d.gioTuHoc+' giờ':''),size:SZ})],indent:{left:450},spacing:{after:60}}));
+  children.push(para(run('Điều kiện tham gia học tập học phần:',{bold:true}),{indent:270}));
+  children.push(new Paragraph({children:[new TextRun({text:'• Học phần tiên quyết: '+(d.hpTienQuyet||'(không)'),size:SZ})],indent:{left:450},spacing:{after:40}}));
+  children.push(new Paragraph({children:[new TextRun({text:'• Học phần học trước: '+(d.hpTruoc||'(không)'),size:SZ})],indent:{left:450},spacing:{after:40}}));
+  children.push(new Paragraph({children:[new TextRun({text:'• Học phần song hành: '+(d.hpSongHanh||'(không)'),size:SZ})],indent:{left:450},spacing:{after:60}}));
+  // Hình thức với checkbox
+  const htRuns = [run('Hình thức giảng dạy: ',{bold:true})];
+  ['Trực tiếp','Trực tuyến (online)','Thay đổi theo HK'].forEach(ht=>{
+    htRuns.push(run(d.hinhThuc.includes(ht)?'☒ ':'☐ '));
+    htRuns.push(run(ht+'    '));
+  });
+  children.push(para(htRuns,{indent:270,after:200}));
+
+  // ── 2. GIẢNG VIÊN ──
+  children.push(heading('2. THÔNG TIN GIẢNG VIÊN'));
+  // Table 1: widths [670,3211,2630,2826]
+  const gvW=[670,3211,2630,2826];
+  const gvRows=[
+    new TableRow({children:[cell('TT',gvW[0],{bold:true}),cell('Họ và tên',gvW[1],{bold:true}),cell('Email',gvW[2],{bold:true}),cell('Đơn vị công tác',gvW[3],{bold:true})]}),
+    ...(d.giangVien.length?d.giangVien.map((r,i)=>new TableRow({children:[cell(i+1,gvW[0],{center:true}),cell(((r[0]?r[0]+' ':'')+r[1]).trim()||'',gvW[1]),cell(r[2]||'',gvW[2]),cell(r[3]||'',gvW[3])]})):[new TableRow({children:gvW.map(w=>cell('',w))})])
+  ];
+  children.push(new Table({width:{size:9337,type:WidthType.DXA},columnWidths:gvW,rows:gvRows}));
+  children.push(para('',{after:120}));
+
+  // ── 3. MÔ TẢ ──
+  children.push(heading('3. MÔ TẢ HỌC PHẦN'));
+  (d.moTa||'').split('\n').forEach(line=>children.push(para(run(line),{indent:270})));
+  children.push(para('',{after:120}));
+
+  // ── 4. CLO ──
+  children.push(heading('4. CHUẨN ĐẦU RA HỌC PHẦN'));
+  children.push(para(run('Chuẩn đầu ra (CĐR) chi tiết của học phần như sau:'),{indent:270}));
+  // Table 2: widths [864,1046,1104,4861,1187] — 5 cols (PLO|CLO|CLO sub|Mô tả|Mức độ)
+  const cloW=[864,1046,1104,4861,1187];
+  const cloRows=[
+    new TableRow({children:[
+      cellSpan('CĐR của CTĐT',cloW[0],1,{bold:true}),
+      cellSpan('CĐR học phần',cloW[1]+cloW[2],2,{bold:true}),
+      cellSpan('Mô tả CĐR',cloW[3],1,{bold:true}),
+      cellSpan('Mức độ năng lực',cloW[4],1,{bold:true})
+    ]}),
+    ...(d.clo.length?d.clo.map(r=>new TableRow({children:[
+      cell(r[0]||'',cloW[0]),cell(r[1]||'',cloW[1]),cell('',cloW[2]),
+      cell(r[2]||'',cloW[3]),cell(r[3]||'',cloW[4])
+    ]})):[new TableRow({children:cloW.map(w=>cell('',w))})])
+  ];
+  children.push(new Table({width:{size:9062,type:WidthType.DXA},columnWidths:cloW,rows:cloRows}));
+  children.push(para('',{after:120}));
+
+  // ── 5. NỘI DUNG ──
+  children.push(heading('5. NỘI DUNG HỌC PHẦN'));
+  children.push(para(run('5.1. Phân bố thời gian tổng quát',{bold:true}),{indent:270}));
+  // Table 3: widths [693,2270,2274,1086,958,1136,1140] — header row 1 spans, row 2 splits col 4
+  const chW=[693,2270,2274,1086,958,1136,1140];
+  const chW_total = chW[3]+chW[4]+chW[5]+chW[6];
+  const chRows=[
+    new TableRow({children:[
+      cellSpan('STT',chW[0],1,{bold:true}),
+      cellSpan('Tên chương/bài',chW[1],1,{bold:true}),
+      cellSpan('Chuẩn đầu ra của học phần',chW[2],1,{bold:true}),
+      cellSpan('Phân bố thời gian (tiết/giờ)',chW_total,4,{bold:true})
+    ]}),
+    new TableRow({children:[
+      cell('',chW[0]),cell('',chW[1]),cell('',chW[2]),
+      cell('Lý thuyết',chW[3],{bold:true}),cell('TN/TH',chW[4],{bold:true}),
+      cell('Tự học',chW[5],{bold:true}),cell('Trọng số %',chW[6],{bold:true})
+    ]}),
+    ...(d.chuong.length?d.chuong.map((r,i)=>new TableRow({children:[
+      cell(i+1,chW[0],{center:true}),cell(r[0]||'',chW[1]),cell(r[1]||'',chW[2]),
+      cell(r[2]||'',chW[3]),cell(r[3]||'',chW[4]),cell(r[4]||'',chW[5]),cell(r[5]||'',chW[6])
+    ]})):[new TableRow({children:chW.map(w=>cell('',w))})]),
+    new TableRow({children:[cellSpan('Tổng',chW[0]+chW[1],2,{bold:true}),cell('',chW[2]),cell(String(d.chuong.reduce((s,r)=>s+Number(r[2]||0),0)||''),chW[3]),cell(String(d.chuong.reduce((s,r)=>s+Number(r[3]||0),0)||''),chW[4]),cell(String(d.chuong.reduce((s,r)=>s+Number(r[4]||0),0)||''),chW[5]),cell('',chW[6])]})
+  ];
+  children.push(new Table({width:{size:9557,type:WidthType.DXA},columnWidths:chW,rows:chRows}));
+  children.push(para(''));
+  children.push(para(run('5.2. Nội dung chi tiết',{bold:true}),{indent:270}));
+  // Table 4: widths [4716,4824]
+  const ctW=[4716,4824];
+  const ctRows=[
+    new TableRow({children:[cell('Nội dung chương/bài',ctW[0],{bold:true}),cell('Hướng dẫn tự học/Hướng dẫn học',ctW[1],{bold:true})]}),
+    ...(d.chiTiet.length?d.chiTiet.map(r=>new TableRow({children:[cell(r[0]||'',ctW[0]),cell(r[1]||'',ctW[1])]})):[new TableRow({children:ctW.map(w=>cell('',w))})])
+  ];
+  children.push(new Table({width:{size:9540,type:WidthType.DXA},columnWidths:ctW,rows:ctRows}));
+  children.push(para('',{after:120}));
+
+  // ── 6. PP DẠY HỌC ──
+  children.push(heading('6. PHƯƠNG PHÁP DẠY VÀ HỌC'));
+  // Table 5: widths [2836,2520,986,990,1136,1417]
+  const ppW=[2836,2520,986,990,1136,1417];
+  const ppRows=[
+    new TableRow({children:[
+      cellSpan('Phương pháp giảng dạy',ppW[0],1,{bold:true}),
+      cellSpan('Phương pháp học tập',ppW[1],1,{bold:true}),
+      cellSpan('Nhóm CĐR của học phần',ppW[2]+ppW[3]+ppW[4]+ppW[5],4,{bold:true})
+    ]}),
+    new TableRow({children:[
+      cell('',ppW[0]),cell('',ppW[1]),
+      cell('Kiến thức',ppW[2],{bold:true}),cell('Kỹ năng cá nhân',ppW[3],{bold:true}),
+      cell('Kỹ năng tương tác/nhóm',ppW[4],{bold:true}),cell('Năng lực thực hành nghề nghiệp',ppW[5],{bold:true})
+    ]}),
+    ...(d.phuongPhap.length?d.phuongPhap.map(r=>new TableRow({children:ppW.map((w,i)=>cell(r[i]||'',w))})):[new TableRow({children:ppW.map(w=>cell('',w))})])
+  ];
+  children.push(new Table({width:{size:9885,type:WidthType.DXA},columnWidths:ppW,rows:ppRows}));
+  children.push(para('',{after:120}));
+
+  // ── 7. ĐÁNH GIÁ ──
+  children.push(heading('7. ĐÁNH GIÁ HỌC PHẦN'));
+  children.push(para(run('Thang điểm đánh giá: 10/10'),{indent:270}));
+  children.push(para(run('Kế hoạch đánh giá học phần cụ thể như sau:'),{indent:270}));
+  // Table 6: widths [3644,1267,2644,1047,1438]
+  const dgSTT=400, dgW=[3244,1267,2644,1047,1438];
+  const dgRows=[
+    new TableRow({children:[cell('STT',dgSTT,{bold:true}),cell('Hoạt động đánh giá',dgW[0],{bold:true}),cell('Thời điểm',dgW[1],{bold:true}),cell('Chuẩn đầu ra',dgW[2],{bold:true}),cell('Tỉ lệ (%)',dgW[3],{bold:true}),cell('Thang điểm/ Rubrics',dgW[4],{bold:true})]}),
+    ...(d.danhGia.length?d.danhGia.map((r,i)=>new TableRow({children:[cell(i+1,dgSTT,{center:true}),...dgW.map((w,j)=>cell(r[j]||'',w))]})):[new TableRow({children:[cell('',dgSTT),...dgW.map(w=>cell('',w))]})])
+  ];
+  children.push(new Table({width:{size:10040,type:WidthType.DXA},columnWidths:[dgSTT,...dgW],rows:dgRows}));
+  children.push(para('',{after:120}));
+
+  // ── 8. NGUỒN HỌC LIỆU ──
+  children.push(heading('8. NGUỒN HỌC LIỆU'));
+  children.push(para(run('8.1. Sách, giáo trình chính',{bold:true}),{indent:270}));
+  if(d.giaoTrinh.length){ d.giaoTrinh.forEach((r,i)=>children.push(para([run(`[${i+1}] `),run(typeof r==='string'?r:r[1]||'')],{indent:270}))); }
+  else{ children.push(para(run('[1]'),{indent:270})); }
+  children.push(para(run('8.2. Tài liệu tham khảo',{bold:true}),{indent:270}));
+  if(d.taiLieu.length){ d.taiLieu.forEach((r,i)=>children.push(para([run(`[${d.giaoTrinh.length+i+1}] `),run(typeof r==='string'?r:r[1]||'')],{indent:270}))); }
+  else{ children.push(para(run('[2]'),{indent:270})); }
+  children.push(para(run('8.3. Phần mềm',{bold:true}),{indent:270}));
+  if(d.phanMem.length){ d.phanMem.forEach((r,i)=>children.push(para([run(`[${i+1}] `),run(typeof r==='string'?r:r[1]||'')],{indent:270}))); }
+  else{ children.push(para(run('[1]'),{indent:270})); }
+  children.push(para('',{after:120}));
+
+  // ── 9. QUY ĐỊNH ──
+  children.push(heading('9. QUY ĐỊNH CỦA HỌC PHẦN'));
+  children.push(para(run('Người học có nhiệm vụ:'),{indent:270,align:AlignmentType.BOTH}));
+  ['"Tham dự trên 75% giờ học lý thuyết" hoặc "Tham dự 100% giờ thực hành - thí nghiệm";',
+   'Chủ động lên kế hoạch học tập;',
+   'Tích cực tham gia các hoạt động thảo luận, trình bày, vấn đáp trên lớp và hoạt động nhóm;',
+   'Chủ động hoàn thành đầy đủ, trung thực các bài tập cá nhân, bài tập nhóm theo yêu cầu;',
+   'Dự kiểm tra trên lớp (nếu có) và thi cuối kỳ.'
+  ].forEach(t=>children.push(new Paragraph({
+    children:[new TextRun({text:'• '+t,size:SZ})],
+    indent:{left:450},
+    alignment:AlignmentType.BOTH,
+    spacing:{after:60}
+  })));
+  const dkText = d.loaiDK==='cotloi'
+    ? 'Người học được công nhận đạt học phần cốt lõi khi đáp ứng đồng thời 2 điều kiện: Đạt điểm tổng kết học phần từ 4,0 điểm trở lên VÀ từng CLO đạt từ 4,0 điểm trở lên (Theo thang 10).'
+    : 'Người học được công nhận đạt học phần khi đạt điểm tổng kết học phần từ 4,0 điểm trở lên (Theo thang 10).';
+  children.push(para([run('Điều kiện đạt học phần: ',{bold:true}),run(dkText)],{indent:270,align:AlignmentType.BOTH}));
+  children.push(para('',{after:120}));
+
+  // ── 10. HƯỚNG DẪN ──
+  children.push(heading('10. HƯỚNG DẪN THỰC HIỆN'));
+  const _trinhDo  = d.trinhDo  || '[trình độ]';
+  const _nganh    = d.nganhDT  || d.phamViNganh || '[tên ngành]';
+  const _khoa     = d.khoaDT   || '[Khóa]';
+  const _hk       = d.hkApDung || '';
+  const _namHoc   = d.namHocApDung || '';
+  const _thoiDiem = (_hk && _namHoc) ? _hk + ' năm học ' + _namHoc
+                  : (_hk || _namHoc || d.phamVi || '[Thời điểm]');
+  children.push(para([run('Bản mô tả học phần này được áp dụng cho chương trình đào tạo trình độ '),run(_trinhDo,{bold:true}),run(', ngành '),run(_nganh,{bold:true}),run(', từ '),run(_khoa,{bold:true}),run(', bắt đầu từ '),run(_thoiDiem,{bold:true}),run('.')],{indent:270,align:AlignmentType.BOTH}));
+  children.push(para(run('Trong quá trình tổ chức dạy học, giảng viên và người học cần đảm bảo tuân thủ đúng và đầy đủ các nội dung đã được quy định trong đề cương học phần; đồng thời đảm bảo tiến độ thực hiện các hoạt động giảng dạy và học tập theo đúng kế hoạch. Mọi điều chỉnh (nếu có) cần được thực hiện theo đúng quy định của Nhà trường và phải được Trưởng Bộ môn/Trưởng Ngành xem xét, chấp thuận trước khi thực hiện.'),{indent:270,align:AlignmentType.BOTH}));
+  children.push(para('',{after:120}));
+
+  // ── 11. PHÊ DUYỆT ──
+  children.push(heading('11. PHÊ DUYỆT'));
+  const pdRuns = [];
+  pdRuns.push(run(d.pdLanDau?'☒':'☐')); pdRuns.push(run(' Phê duyệt lần đầu                    '));
+  pdRuns.push(run(d.pdCapNhat?'☒':'☐')); pdRuns.push(run(` Bản cập nhật lần thứ: ${d.pdLanThu||'.....'}`));
+  children.push(para(pdRuns,{indent:270}));
+  const ngayRuns = [run(`Ngày phê duyệt: ${d.ngayPD||'……………….'}                 Ngày cập nhật: ${d.ngayCapNhat||'……………….'}`)];
+  children.push(para(ngayRuns,{indent:270,after:200}));
+  // Table 7: widths [2427,4022,2768]
+  const pdW=[2427,4022,2768];
+  children.push(new Table({width:{size:9217,type:WidthType.DXA},columnWidths:pdW,rows:[
+    new TableRow({children:[
+      cell([para([run('Trưởng khoa',{bold:true})],{align:AlignmentType.CENTER}),para('',{after:600}),para(run(d.truongKhoa||''),{align:AlignmentType.CENTER})],pdW[0]),
+      cell([para([run('Trưởng bộ môn/Trưởng ngành',{bold:true})],{align:AlignmentType.CENTER}),para('',{after:600}),para(run(d.truongBM||''),{align:AlignmentType.CENTER})],pdW[1]),
+      cell([para([run('Chủ nhiệm học phần',{bold:true})],{align:AlignmentType.CENTER}),para('',{after:600}),para(run(d.chunhiem||''),{align:AlignmentType.CENTER})],pdW[2])
+    ]})
+  ]}));
+
+  // ── BUILD & DOWNLOAD ──
+  const doc = new Document({sections:[{
+    properties:{page:{size:{width:11907,height:16840},margin:{top:851,right:1134,bottom:284,left:1701}}},
+    children
+  }]});
+  const blob = await Packer.toBlob(doc);
+  const today = new Date().toISOString().slice(0,10).replace(/-/g,'');
+  const tenMon = (d.tenViet||'DeCuong').replace(/\s+/g,'_').substring(0,30);
+  const maHP   = (d.maHP||'XX').replace(/\s+/g,'');
+  const fileName = `${tenMon}_${maHP}_${today}.docx`;
+  // 1. Download về máy
+  const url = URL.createObjectURL(blob);
+  const a   = document.createElement('a');
+  a.href = url; a.download = fileName;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  // 2. Upload lên Drive (không block download)
+  uploadDocxToDrive(blob, fileName, 'sheet');
+}
+
+// ══ EXPORT WORD: BẢN MÔ TẢ HỌC PHẦN ══
+async function exportWordDCTQ(){
+  const d = collectAllData();
+  const {Document,Packer,Paragraph,TextRun,AlignmentType,WidthType,BorderStyle} = window.docx;
+  const SZ=26, SZ_TITLE=28;
+  const FONT='Times New Roman';
+
+  function run(txt,opts={}){
+    return new TextRun({text:String(txt||''),font:FONT,size:opts.size||SZ,
+      bold:!!opts.bold,italic:!!opts.italic,underline:opts.underline?{}:undefined,color:opts.color||undefined});
+  }
+  function para(children,opts={}){
+    const ch = Array.isArray(children)?children:[children];
+    // Nếu bullet: thêm "– " trước nội dung
+    if(opts.bullet){
+      ch.unshift(new TextRun({text:'– ',font:FONT,size:SZ}));
+    }
+    return new Paragraph({
+      children:ch,
+      alignment:opts.align||AlignmentType.LEFT,
+      spacing:{before:opts.before||0,after:opts.after||80,line:opts.line||276},
+      indent:opts.indent?{left:opts.indent}:undefined,
+    });
+  }
+  function heading(txt,level=1){
+    return new Paragraph({
+      children:[new TextRun({text:txt,font:FONT,size:SZ,bold:true})],
+      spacing:{before:120,after:80},
+    });
+  }
+
+  const children = [];
+
+  // ── TIÊU ĐỀ ──
+  children.push(para(run('BẢN MÔ TẢ HỌC PHẦN',{bold:true,size:SZ_TITLE}),{align:AlignmentType.CENTER,after:60}));
+  children.push(para(run((d.tenViet||'<TÊN HỌC PHẦN>').toUpperCase(),{bold:true,size:SZ_TITLE}),{align:AlignmentType.CENTER,after:200}));
+
+  // ── 1. THÔNG TIN TỔNG QUÁT ──
+  children.push(heading('1. THÔNG TIN TỔNG QUÁT'));
+
+  const indent = 270;
+  function infoLine(label,value,opts={}){
+    return para([run(label,{bold:true,size:SZ}),run(value||'',{italic:true,size:SZ,...opts})],{indent});
+  }
+  function infoLineItalic(label,value){
+    return para([run(label,{bold:true,size:SZ}),run(value||'',{italic:true,size:SZ})],{indent});
+  }
+
+  children.push(infoLine('Tên học phần (tiếng Việt): ',d.tenViet||'',{bold:true,italic:true}));
+  children.push(infoLine('Tên học phần (tiếng Anh): ',d.tenAnh||'',{italic:true}));
+  children.push(infoLine('Trình độ: ',d.trinhDo||'',{italic:true}));
+  children.push(para([
+    run('Mã học phần: ',{bold:true}),run(d.maHP||'',{italic:true}),
+    run('     Mã tự quản: ',{bold:true}),run(d.maTuQuan||'',{italic:true})
+  ],{indent}));
+  children.push(para([
+    run('Thuộc khối kiến thức: ',{bold:true}),run(d.khoiKT||'',{italic:true}),
+    run('     Loại học phần: ',{bold:true}),run(d.loaiHP||'',{italic:true})
+  ],{indent}));
+  children.push(infoLine('Đơn vị phụ trách: ',d.donVi||''));
+  const tcStr = d.tcTong?`${d.tcTong} (${d.tcLT||0},${d.tcTH||0})`:'';
+  children.push(infoLine('Số tín chỉ: ',tcStr,{italic:true}));
+
+  // Phân bố thời gian
+  children.push(para(run('Phân bố thời gian:',{bold:true}),{indent}));
+  children.push(para([run('Số tiết lý thuyết : ',{}),run((d.tietLT||'XX')+' tiết',{italic:true})],{indent:indent*2,bullet:true}));
+  children.push(para([run('Số tiết thí nghiệm/thực hành (TN/TH) : ',{}),run((d.tietTNTH||'XX')+' tiết',{italic:true})],{indent:indent*2,bullet:true}));
+  children.push(para([run('Số giờ tự học : ',{}),run((d.gioTuHoc||'XX')+' giờ',{italic:true})],{indent:indent*2,bullet:true}));
+
+  // Điều kiện
+  children.push(infoLine('Điều kiện tham gia học tập học phần:',''));
+  children.push(para([run('Học phần tiên quyết: ',{}),run(d.hpTienQuyet||'(không)',{italic:true})],{indent:indent*2,bullet:true}));
+  children.push(para([run('Học phần học trước: ',{}),run(d.hpTruoc||'(không)',{italic:true})],{indent:indent*2,bullet:true}));
+  children.push(para([run('Học phần song hành: ',{}),run(d.hpSongHanh||'(không)',{italic:true})],{indent:indent*2,bullet:true}));
+
+  // ── 2. MÔ TẢ HỌC PHẦN ──
+  children.push(heading('2. MÔ TẢ HỌC PHẦN'));
+  const moTaLines = (d.moTa||'').split('\n').filter(l=>l.trim());
+  if(moTaLines.length){
+    moTaLines.forEach(line=>children.push(para(run(line),{indent})));
+  } else {
+    children.push(para(run('[Chưa nhập mô tả học phần]',{italic:true}),{indent}));
+  }
+
+  // ── 3. NỘI DUNG HỌC PHẦN ──
+  children.push(heading('3. NỘI DUNG HỌC PHẦN'));
+  if(d.chuong && d.chuong.length){
+    d.chuong.forEach((r,i)=>{
+      // Tên chương
+      const tenChuong = r[0]||'';
+      children.push(para(run(`Chương ${i+1}. ${tenChuong}`,{bold:true}),{indent}));
+      // Nội dung chi tiết của chương này từ chiTiet
+      const chiTietChuong = d.chiTiet && d.chiTiet[i] ? d.chiTiet[i][0]||'' : '';
+      if(chiTietChuong){
+        chiTietChuong.split('\n').forEach((line,j)=>{
+          if(line.trim()) children.push(para(run(`${i+1}.${j+1}. ${line.trim()}`),{indent:indent*2}));
+        });
+      }
+    });
+  } else {
+    children.push(para(run('[Chưa nhập nội dung học phần]',{italic:true}),{indent}));
+  }
+
+  // ── 4. PHẠM VI ÁP DỤNG ──
+  children.push(heading('4. PHẠM VI ÁP DỤNG'));
+  const nganh     = d.nganhDT      || '[tên ngành]';
+  const trinhDo   = d.trinhDo      || '[trình độ]';
+  const khoa      = d.khoaDT       || '[Khóa]';
+  const _hkDCTQ   = d.hkApDung     || '';
+  const _namDCTQ  = d.namHocApDung || '';
+  const _thoiDCTQ = (_hkDCTQ && _namDCTQ) ? _hkDCTQ + ' năm học ' + _namDCTQ
+                  : (_hkDCTQ || _namDCTQ || '[Thời điểm]');
+  const phamViText = `Bản mô tả học phần này được áp dụng cho chương trình đào tạo trình độ ${trinhDo} ngành ${nganh}, từ ${khoa}, bắt đầu từ ${_thoiDCTQ}.`;
+  children.push(para(run(phamViText),{indent}));
+
+  // ── BUILD & DOWNLOAD ──
+  const doc = new Document({sections:[{
+    properties:{page:{size:{width:11907,height:16840},margin:{top:851,right:992,bottom:1080,left:1701}}},
+    children
+  }]});
+  const blob = await Packer.toBlob(doc);
+  const today  = new Date().toISOString().slice(0,10).replace(/-/g,'');
+  const tenMon = (d.tenViet||'BanMoTa').replace(/\s+/g,'_').substring(0,30);
+  const maHP   = (d.maHP||'XX').replace(/\s+/g,'');
+  const fileName = `DCTQ_${tenMon}_${maHP}_${today}.docx`;
+  // 1. Download về máy
+  const url = URL.createObjectURL(blob);
+  const a   = document.createElement('a');
+  a.href = url; a.download = fileName;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  // 2. Upload lên Drive (không block download)
+  uploadDocxToDrive(blob, fileName, 'dctq');
+}
+
+
+// ══ UPLOAD DOCX LÊN DRIVE ══
+async function uploadDocxToDrive(blob, fileName, type){
+  if(gasNotConfigured()) return;
+  try {
+    const d = collectAllData();
+    // Đọc blob → base64
+    const base64 = await new Promise((res,rej)=>{
+      const reader = new FileReader();
+      reader.onload  = ()=> res(reader.result.split(',')[1]);
+      reader.onerror = ()=> rej(new Error('FileReader error'));
+      reader.readAsDataURL(blob);
+    });
+    const tenMon = (d.tenViet||'HocPhan').replace(/\s+/g,'_').substring(0,40);
+    const payload = {
+      action: 'uploadDocx',
+      fileName,
+      base64,
+      tenMon,
+      type,  // 'sheet' hoặc 'dctq'
+    };
+    // Dùng fetch/POST thay vì JSONP vì payload lớn
+    const res = await fetch(window._GAS_URL, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if(json && json.success){
+      showToast('☁ Đã lưu file Word lên Drive!','ok');
+    }
+  } catch(e){
+    console.warn('uploadDocxToDrive failed (non-critical):', e.message);
+  }
+}
+
+// ══ INIT ══
+addGV(); addGV();
+addCLO(); addCLO(); addCLO();
+addChuong(); addChuong();
+addChiTiet();
+addPP();
+addDG(); addDG();
+addGT(); addTL();
+
+// ══ MENU DATA ══
+function fillDatalist(id, items){
+  const dl = document.getElementById(id);
+  if(!dl) return;
+  if(!items || items.length===0) return; // giữ nguyên nếu không có data
+  dl.innerHTML = items.map(v=>`<option value="${v}">`).join('');
+}
+async function loadMenuData(){
+  if(gasNotConfigured()) return;
+  const res = await callGAS({action:'getMenuData'});
+  if(!res || !res.success) return;
+  const d = res.data;
+  fillDatalist('dl-hocphan-viet', d.hocphanViet||[]);
+  fillDatalist('dl-hocphan-anh',  d.hocphanAnh||[]);
+  fillDatalist('dl-bomon',        d.donViCongTac||[]);
+  fillDatalist('dl-gv',           d.giangVien||[]);
+  fillDatalist('dl-ppgd',         d.ppgd||[]);
+  fillDatalist('dl-ppht',         d.ppht||[]);
+  fillDatalist('dl-truongkhoa',   d.truongKhoa||[]);
+  fillDatalist('dl-truongbm',     d.truongBM||[]);
+  // Lưu map để autofill
+  window._hocphanMap = d.hocphanMap || {};
+  const cnList = (d.chuyenNganh&&d.chuyenNganh.length>0) ? d.chuyenNganh : [];
+  fillDatalist('dl-chuyennganh', cnList);
+  // Nếu GAS chưa có sheet ChuyenNganh, hiện thông báo nhỏ
+  if(cnList.length===0){
+    const cnInput = document.getElementById('chuyenNganh');
+    if(cnInput) cnInput.placeholder='Nhập chuyên ngành (chưa có dữ liệu từ GAS)';
+  }
+  window._menuLoaded = true; // đánh dấu đã load xong
+}
+function syncNganh(val){
+  // Sync sang phamViNganh hidden + cập nhật display
+  document.getElementById('phamViNganh').value = val;
+  const disp = document.getElementById('phamViNganhDisplay');
+  if(disp) disp.textContent = val || '— (lấy từ Ngành đào tạo)';
+}
+function updateQuyDinh(){
+  const loai = document.getElementById('loaiDK')?.value;
+  const el = document.getElementById('quyDinhDK');
+  if(!el) return;
+  el.textContent = loai==='cotloi'
+    ? 'Người học được công nhận đạt học phần cốt lõi khi đáp ứng đồng thời 2 điều kiện: Đạt điểm tổng kết học phần từ 4,0 điểm trở lên VÀ từng CLO đạt từ 4,0 điểm trở lên (Theo thang 10).'
+    : 'Người học được công nhận đạt học phần khi đạt điểm tổng kết học phần từ 4,0 điểm trở lên (Theo thang 10).';
+}
+function updateHuongDan(){
+  const trinhDo  = document.getElementById('trinhDo')?.value  || '<trình độ>';
+  const nganh    = document.getElementById('nganhDT')?.value  || '<tên ngành>';
+  const khoa     = document.getElementById('khoaDT')?.value   || '<Khóa>';
+  const hk       = document.getElementById('hkApDung')?.value || '<Học kỳ>';
+  const namHoc   = document.getElementById('namHocApDung')?.value || '<Năm học>';
+  const thoiDiem = (hk && namHoc) ? hk+' năm học '+namHoc : (hk||namHoc||'<Thời điểm>');
+  const el = document.getElementById('hdText');
+  if(!el) return;
+  el.innerHTML = `Bản mô tả học phần này được áp dụng cho chương trình đào tạo trình độ <strong>${trinhDo}</strong>, ngành <strong>${nganh}</strong>, từ <strong>${khoa}</strong>, bắt đầu từ <strong>${thoiDiem}</strong>.<br><br>
+Trong quá trình tổ chức dạy học, giảng viên và người học cần đảm bảo tuân thủ đúng và đầy đủ các nội dung đã được quy định trong đề cương học phần; đồng thời đảm bảo tiến độ thực hiện các hoạt động giảng dạy và học tập theo đúng kế hoạch. Mọi điều chỉnh (nếu có) cần được thực hiện theo đúng quy định của Nhà trường và phải được Trưởng Bộ môn/Trưởng Ngành xem xét, chấp thuận trước khi thực hiện.`;
+}
+function calcTC(){
+  const lt  = parseFloat(document.getElementById('tcLT')?.value)||0;
+  const th  = parseFloat(document.getElementById('tcTH')?.value)||0;
+  // A = X + Y (tự tính)
+  const tong = lt + th;
+  const tcTongEl = document.getElementById('tcTong');
+  if(tcTongEl && tong>0) tcTongEl.value = tong;
+  // Tiết
+  const tietLT   = lt * 15;
+  const tietTNTH = th * 30;
+  // Giờ tự học = X*35 + Y*20
+  const gioTuHoc = lt * 35 + th * 20;
+  // ECTS
+  const ects = +(lt * 1.73 + th * 1.64).toFixed(2);
+
+  const setCalc = (id, val, unit) => {
+    const el = document.getElementById(id);
+    const hid = document.getElementById(id+'_val');
+    if(el) el.textContent = val ? val+' '+unit : '—';
+    if(hid) hid.value = val||'';
+  };
+  setCalc('tietLT',   tietLT||'',   'tiết');
+  setCalc('tietTNTH', tietTNTH||'', 'tiết');
+  setCalc('gioTuHoc', gioTuHoc||'', 'giờ');
+
+  const ectsEl  = document.getElementById('ectsDisplay');
+  const ectsHid = document.getElementById('ects');
+  if(ectsEl)  ectsEl.textContent  = (lt||th) ? ects : '—';
+  if(ectsHid) ectsHid.value       = (lt||th) ? ects : '';
+}
+function autoFillHocphan(tenViet){
+  const map = window._hocphanMap || {};
+  const info = map[tenViet.trim()];
+  if(!info) return;
+  // Chỉ tự điền nếu ô đang trống hoặc đúng giá trị cũ
+  if(info.tenAnh)   document.getElementById('tenAnh').value   = info.tenAnh;
+  if(info.maHP)     document.getElementById('maHP').value     = info.maHP;
+  if(info.maTuQuan) document.getElementById('maTuQuan').value = info.maTuQuan;
+}
+
+</script>
+
+</body>
+</html>
